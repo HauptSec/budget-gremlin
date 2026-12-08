@@ -77,3 +77,7 @@ Docker Compose now includes private HTTPS by default. The optional two-minute us
 - Added income, all money in, and all money out filters, combined with existing filters before pagination.
 - Added a transaction-details action to create a reviewed recurring-plan draft from saved values, with explicit split-category and incoming-transfer account choices.
 - Verified 41 API/domain tests, lint, type checks, production build, and all 11 browser scenarios (the new scenario rerun after correcting its heading selector). Test-only login limits accommodate the larger suite; production limits are unchanged.
+
+## Recurring-plan deletion and concise summaries
+
+Added a confirmed Delete action with revision protection, atomic override cleanup, and auditing. Deletion preserves ledger transactions and saved budget allocations. List summaries omit the start date; the edit dialog retains it. Verification: 42 API/domain tests, lint, type checks, build, and 11 browser scenarios (deletion scenario rerun after correcting its accessible-label selector).

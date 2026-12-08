@@ -457,6 +457,42 @@ test("income filters and creating a recurring plan from transaction details", as
     .getByRole("button", { name: "Recurring plans", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Recurring salary fixture", exact: true }),
+    page.getByRole("heading", {
+      name: "Recurring salary fixture",
+      exact: true,
+    }),
   ).toBeVisible();
+  const row = page
+    .locator(".recurring-row")
+    .filter({
+      has: page.getByRole("heading", {
+        name: "Recurring salary fixture",
+        exact: true,
+      }),
+    });
+  await expect(row).not.toContainText(" · from ");
+  await row
+    .getByRole("button", { name: "Edit Recurring salary fixture", exact: true })
+    .click();
+  await expect(page.getByLabel(/^Start date/)).toBeVisible();
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await row
+    .getByRole("button", {
+      name: "Delete Recurring salary fixture",
+      exact: true,
+    })
+    .click();
+  await page.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(row).toBeVisible();
+  await row
+    .getByRole("button", {
+      name: "Delete Recurring salary fixture",
+      exact: true,
+    })
+    .click();
+  await page
+    .getByRole("button", { name: "Delete recurring plan", exact: true })
+    .click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(row).toHaveCount(0);
 });

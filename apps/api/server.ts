@@ -3,6 +3,7 @@ import {
   schedules,
   calendar,
   saveSchedule,
+  deleteSchedule,
   saveException,
   recurringSuggestions,
   dismissSuggestion,
@@ -205,6 +206,9 @@ export async function createServer(
   };
   const requestBodies: Record<string, z.ZodType> = {
     "POST /api/v1/recurring": scheduleSchema,
+    "DELETE /api/v1/recurring/:id": z.object({
+      revision: z.number().int().positive(),
+    }),
     "POST /api/v1/recurring/occurrence": exceptionSchema,
     "POST /api/v1/accounts": accountSchema,
     "PATCH /api/v1/accounts/:id": accountSchema,
@@ -1527,6 +1531,22 @@ export async function createServer(
     "/api/v1/recurring",
     "Save schedule and update current budget",
     async (req) => saveSchedule(store, req.user.id, req.body),
+  );
+  route(
+    "DELETE",
+    "/api/v1/recurring/:id",
+    "Delete schedule and occurrence overrides; preserve bank transactions and saved budgets",
+    async (req) => {
+      const { revision } = z
+        .object({ revision: z.number().int().positive() })
+        .parse(req.body);
+      return deleteSchedule(
+        store,
+        req.user.id,
+        (req.params as { id: string }).id,
+        revision,
+      );
+    },
   );
   route(
     "GET",

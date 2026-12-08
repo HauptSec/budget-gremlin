@@ -16,6 +16,7 @@ import {
 import {
   calendar,
   dismissSuggestion,
+  deleteSchedule,
   householdToday,
   migrateSchedules,
   monthItems,
@@ -413,6 +414,17 @@ test("recurring API requires login/CSRF and rejects conflicting revisions and wr
     assert.equal(view.statusCode, 200);
     assert.equal(view.json().items.length, 1);
     assert.equal(endOfMonth(m).length, 10);
+    const del = (revision: number, token = csrf) =>
+      app.inject({
+        method: "DELETE",
+        url: "/api/v1/recurring/bill",
+        headers: { cookie, "x-csrf-token": token },
+        payload: { revision },
+      });
+    assert.equal((await del(1, "bad")).statusCode, 403);
+    assert.equal((await del(2)).statusCode, 409);
+    assert.equal((await del(1)).statusCode, 200);
+    assert.equal((await del(1)).statusCode, 404);
   } finally {
     await app.close();
     s.close();
@@ -445,4 +457,56 @@ test("merchant matching preserves international names and rejects empty keys", (
   assert.equal(merchantKey("Ｃafé Market!"), "cafémarket");
   assert.notEqual(merchantKey("東京"), merchantKey("大阪"));
   assert.equal(merchantKey("---"), "");
+});
+
+test("deleting recurring schedules removes overrides but preserves transactions and saved budgets", () => {
+  const s = fixture();
+  try {
+    const m = householdToday(s).slice(0, 7);
+    const r = saveSchedule(s, "test", schedule({ start_date: m + "-01" }));
+    const other = saveSchedule(
+      s,
+      "test",
+      schedule({ id: "other", name: "Other bill", start_date: m + "-01" }),
+    );
+    tx(s, "payment", m + "-15");
+    saveException(s, "test", {
+      schedule_id: r.id,
+      scheduled_date: m + "-15",
+      match_mode: "manual",
+      transaction_id: "payment",
+    });
+    saveException(s, "test", {
+      schedule_id: other.id,
+      scheduled_date: m + "-15",
+      skipped: true,
+    });
+    const beforeTx = s.tx("payment"),
+      beforeBudget = s.get("budgets", m);
+    assert.throws(
+      () => deleteSchedule(s, "test", r.id, r.revision + 1),
+      /changed/,
+    );
+    assert.equal(s.all("recurring_exceptions").length, 2);
+    deleteSchedule(s, "test", r.id, r.revision);
+    assert.equal(s.get("recurring", r.id), undefined);
+    assert.equal(s.all("recurring_exceptions").length, 1);
+    assert.equal(s.all<any>("recurring_exceptions")[0].schedule_id, other.id);
+    assert.deepEqual(s.tx("payment"), beforeTx);
+    assert.deepEqual(s.get("budgets", m), beforeBudget);
+    assert.equal(
+      calendar(s, m).items.some((o: any) => o.schedule_id === r.id),
+      false,
+    );
+    assert.equal(
+      s.db
+        .prepare(
+          "SELECT count(*) n FROM audit WHERE action='delete-recurring-schedule'",
+        )
+        .get()!.n,
+      1,
+    );
+  } finally {
+    s.close();
+  }
 });

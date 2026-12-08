@@ -37,7 +37,7 @@ function dateLabel(date: string) {
   }).format(new Date(date + "T12:00:00Z"));
 }
 function scheduleLabel(r: Schedule) {
-  return `${labels[r.frequency]}${r.days.length ? ` · day${r.days.length > 1 ? "s" : ""} ${r.days.join(" & ")}` : ""} · from ${dateLabel(r.start_date)}${r.end_date ? ` through ${dateLabel(r.end_date)}` : ""}`;
+  return `${labels[r.frequency]}${r.days.length ? ` · day${r.days.length > 1 ? "s" : ""} ${r.days.join(" & ")}` : ""}${r.end_date ? ` · until ${dateLabel(r.end_date)}` : ""}`;
 }
 
 export function RecurringWorkspace({
@@ -56,17 +56,18 @@ export function RecurringWorkspace({
   const cal = useData("/calendar/" + month),
     client = useQueryClient();
   const [editing, setEditing] = useState<Partial<Schedule> | null>(null),
+    [deleting, setDeleting] = useState<Schedule | null>(null),
     [occurrence, setOccurrence] = useState<any>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("all"),
     [account, setAccount] = useState(""),
     [filter, setFilter] = useState("");
-  async function action(path: string, body: unknown) {
+  async function action(path: string, body: unknown, method?: string) {
     setBusy(true);
     setError("");
     try {
-      const result = await api(path, body);
+      const result = await api(path, body, method);
       await client.invalidateQueries();
       return result;
     } catch (e) {
@@ -371,6 +372,16 @@ export function RecurringWorkspace({
                           {r.active ? "Pause" : "Resume"}
                           <span className="sr-only"> {r.name}</span>
                         </Button>
+                        <Button
+                          variant="ghost"
+                          disabled={busy}
+                          onClick={() => {
+                            setError("");
+                            setDeleting(r);
+                          }}
+                        >
+                          Delete <span className="sr-only">{r.name}</span>
+                        </Button>
                       </div>
                     </article>
                   ))}
@@ -455,6 +466,47 @@ export function RecurringWorkspace({
             )}
           </section>
         </>
+      )}
+      {deleting && (
+        <Modal
+          title="Delete recurring plan?"
+          description={`Delete ${deleting.name} and all of its scheduled calendar entries?`}
+          onClose={() => {
+            if (!busy) setDeleting(null);
+          }}
+        >
+          <p>
+            Bank transactions and saved monthly budget amounts will stay
+            unchanged. You can adjust those budget amounts separately. This also
+            removes any skipped dates, rescheduling, and payment links for this
+            plan.
+          </p>
+          {error && <Alert>{error}</Alert>}
+          <div className="modal-footer">
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setDeleting(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={async () => {
+                if (
+                  await action(
+                    "/recurring/" + encodeURIComponent(deleting.id),
+                    { revision: deleting.revision },
+                    "DELETE",
+                  )
+                )
+                  setDeleting(null);
+              }}
+            >
+              {busy ? "Deleting…" : "Delete recurring plan"}
+            </Button>
+          </div>
+        </Modal>
       )}
       {editing && (
         <ScheduleEditor

@@ -2249,6 +2249,50 @@
         }
       }
     },
+    "/api/v1/recurring/{id}": {
+      "delete": {
+        "summary": "Delete schedule and occurrence overrides; preserve bank transactions and saved budgets",
+        "tags": [
+          "recurring"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0,
+                    "maximum": 9007199254740991
+                  }
+                },
+                "required": [
+                  "revision"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/calendar/{month}": {
       "get": {
         "summary": "Expected occurrences and transaction matches",

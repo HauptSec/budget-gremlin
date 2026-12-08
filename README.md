@@ -171,3 +171,5 @@ Month-end dates use the month's last day; weekends do not move. Twice-monthly da
 On Transactions, use **All money flows** to choose **Income** (positive income-category allocations, excluding linked transfers), **All money in** (all positive transactions, including refunds, deposits and transfers), or **All money out**. These filters combine with account, category, date and review filters.
 
 Open a saved transaction and select **Add to recurring plans** to review a prefilled monthly schedule. Adjust frequency and start date before saving. This uses saved transaction values, not unsaved edits. Split transactions require a category choice; incoming transfers require choosing the paying account. Saving uses the existing recurring-plan budget minimum behavior and never creates a bank transaction.
+
+Recurring plans can be deleted using **Delete** beside the item. Confirming removes the entire schedule, calendar entries and occurrence overrides; bank transactions and saved monthly budget amounts are preserved. Start dates remain in the edit dialog and are omitted from the list summary.

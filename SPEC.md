@@ -349,3 +349,8 @@ Recurring planning is a core, local feature independent of AI. Existing monthly 
 
 - Transactions expose combined money-flow filters: income-category inflows excluding linked transfers, all positive transactions, or all negative transactions. Filter before pagination and retain existing account/date/category/review combinations.
 - Existing transaction details offer a reviewed, prefilled recurring-plan draft. Default to monthly using the saved transaction date; allow changes before explicit save. Do not modify or duplicate the bank transaction. Split transactions require choosing a schedule category; incoming transfers require a paying account.
+
+### Recurring-plan deletion
+
+- Allow confirmed deletion of a complete recurring plan and its occurrence overrides, with revision checks against concurrent edits and an audit record. Preserve actual transactions and saved budgets; explain this in the confirmation dialog.
+- Omit the start date from the recurring list summary; retain it in the details/edit dialog.

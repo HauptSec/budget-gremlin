@@ -123,6 +123,37 @@ export function saveSchedule(
   };
   return inTransaction ? perform() : s.atomic(perform);
 }
+/** Delete the schedule and its overrides, never its bank transactions or saved budgets. */
+export function deleteSchedule(
+  s: Store,
+  actor: string,
+  id: string,
+  revision: number,
+) {
+  return s.atomic(() => {
+    const old = s.get<Schedule>("recurring", id);
+    if (!old)
+      throw Object.assign(new Error("Schedule not found"), { statusCode: 404 });
+    if (normalize(s, old).revision !== revision)
+      throw Object.assign(
+        new Error("Schedule changed; reload before deleting"),
+        { statusCode: 409 },
+      );
+    const overrides = exceptions(s).filter((e) => e.schedule_id === id);
+    for (const e of overrides)
+      s.delete(
+        "recurring_exceptions",
+        occurrenceId(e.schedule_id, e.scheduled_date),
+      );
+    s.delete("recurring", id);
+    s.audit(actor, "delete-recurring-schedule", id, {
+      schedule: old,
+      exceptions: overrides,
+    });
+    return { ok: true };
+  });
+}
+
 /** Compatibility for existing AI proposals; retain richer scheduling fields. */
 export function saveLegacySchedule(
   s: Store,
