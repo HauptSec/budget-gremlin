@@ -119,3 +119,7 @@ Settings now supports current-password-confirmed profile updates and owner editi
 ## Shared joint-account feeds
 
 Added explicit link of a second discovered checking feed with a matching four-digit account suffix, primary balance protection, and exact unique posted transaction aliasing across feeds. Ambiguous overlaps remain in review. Synthetic API tests cover rejection without confirmation or matching suffix, alias creation, and preservation of a manual edit.
+
+## Recurring recent activity
+
+Added on-demand Recent activity for each Bills & Income plan using confirmed calendar matches over three rolling months. API excludes unmatched lookalikes and leaves the ledger unchanged. Verified 51 API/domain tests, lint, type checks, production build and the focused recurring browser journey.

@@ -388,3 +388,7 @@ Allow an explicitly confirmed second SimpleFIN view of the same checking account
 Recognized US Bank `Mobile Banking Transfer Deposit` and `Mobile Banking Transfer Withdrawal` imports are categorized as transfers and marked reviewed automatically. Other payment descriptions retain ordinary classification and review safeguards.
 
 A refreshed bank transfer with a new provider ID is aliased only when a single matching posted transaction exists in the same explicitly linked account and no competing ledger or quarantine record exists. Ambiguous cases remain reviewable.
+
+### Recurring recent activity
+
+- Show confirmed matched transaction activity per Bills & Income plan for the rolling previous three calendar months through the household's current day. Include manual and unambiguous automatic calendar matches (including accepted merchant aliases), label their source and pending status, sort newest first, avoid duplicates across month boundaries, and do not infer associations from merchant name alone.

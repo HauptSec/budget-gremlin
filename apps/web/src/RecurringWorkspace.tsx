@@ -59,6 +59,7 @@ export function RecurringWorkspace({
   const [editing, setEditing] = useState<Partial<Schedule> | null>(null),
     [linking, setLinking] = useState<any>(null),
     [linkTarget, setLinkTarget] = useState(""),
+    [recent, setRecent] = useState<Schedule | null>(null),
     [deleting, setDeleting] = useState<Schedule | null>(null),
     [occurrence, setOccurrence] = useState<any>(null),
     [error, setError] = useState(""),
@@ -390,6 +391,10 @@ export function RecurringWorkspace({
                       {money(r.amount)}
                     </strong>
                     <div className="recurring-toolbar">
+                      <Button variant="ghost" onClick={() => setRecent(r)}>
+                        Recent activity{" "}
+                        <span className="sr-only">{r.name}</span>
+                      </Button>
                       <Button
                         variant="secondary"
                         onClick={() => {
@@ -585,6 +590,9 @@ export function RecurringWorkspace({
             </Button>
           </div>
         </Modal>
+      )}
+      {recent && (
+        <RecentActivity item={recent} onClose={() => setRecent(null)} />
       )}
       {deleting && (
         <Modal
@@ -1083,6 +1091,55 @@ function OccurrenceEditor({
           release that money.
         </p>
       </form>
+    </Modal>
+  );
+}
+
+function RecentActivity({
+  item,
+  onClose,
+}: {
+  item: Schedule;
+  onClose: () => void;
+}) {
+  const query = useData(
+    `/recurring/${encodeURIComponent(item.id)}/recent-transactions`,
+  );
+  return (
+    <Modal
+      title={`Recent activity · ${item.name}`}
+      description="Confirmed matches from the rolling past three months. Unmatched transactions are not shown."
+      onClose={onClose}
+    >
+      {query.isPending ? (
+        <Loading />
+      ) : query.error ? (
+        <Alert>{query.error.message}</Alert>
+      ) : (
+        <>
+          <p className="muted">
+            {dateLabel(query.data.from)} through {dateLabel(query.data.through)}
+          </p>
+          {query.data.rows.length ? (
+            <ul>
+              {query.data.rows.map((t: any) => (
+                <li key={t.id}>
+                  {dateLabel(t.date)} · {t.merchant} · {money(t.amount)} ·{" "}
+                  {t.status} ·{" "}
+                  {t.match_source === "manual"
+                    ? "Manually linked"
+                    : "Automatically matched"}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>
+              No confirmed transaction matches in this period. Check the
+              Calendar to link a payment.
+            </p>
+          )}
+        </>
+      )}
     </Modal>
   );
 }

@@ -22,10 +22,12 @@ import {
   migrateSchedules,
   monthItems,
   recurringSuggestions,
+  recentScheduleTransactions,
   saveException,
   saveSchedule,
   syncRecurringPlan,
 } from "../apps/api/recurring.ts";
+import { shiftMonth } from "../packages/domain/index.ts";
 import type { Transaction } from "../packages/shared/schema.ts";
 
 function schedule(overrides: Partial<Schedule> = {}): Schedule {
@@ -553,6 +555,48 @@ test("linking a suggestion adds a safe merchant alias without changing the plan 
     deleteSchedule(s, "owner", plan.id, plan.revision);
     assert.equal(s.all("recurring_suggestion_links").length, 0);
     assert.equal(recurringSuggestions(s).length, 1);
+  } finally {
+    s.close();
+  }
+});
+
+test("recent recurring activity shows only confirmed matches in rolling three months", () => {
+  const s = fixture();
+  try {
+    const today = householdToday(s),
+      day = Number(today.slice(8));
+    const recent = shiftMonth(today, -1),
+      manualDate = shiftMonth(today, -2),
+      old = shiftMonth(today, -4);
+    s.put(
+      "recurring",
+      "bill",
+      schedule({
+        start_date: shiftMonth(today, -5).slice(0, 7) + "-01",
+        days: [day],
+        account_id: "checking",
+        amount: 10000,
+      }),
+    );
+    tx(s, "recent", recent, -10000, "Example Utility");
+    tx(s, "manual", manualDate, -12000, "Different merchant");
+    tx(s, "old", old, -10000, "Example Utility");
+    tx(s, "unrelated", shiftMonth(today, -1), -10000, "Unrelated");
+    saveException(s, "owner", {
+      schedule_id: "bill",
+      scheduled_date: manualDate,
+      match_mode: "manual",
+      transaction_id: "manual",
+    });
+    const result = recentScheduleTransactions(s, "bill");
+    assert.equal(result.from, shiftMonth(today, -3));
+    assert.deepEqual(result.rows.map((x) => x.id).sort(), ["manual", "recent"]);
+    assert.deepEqual(result.rows.map((x) => x.match_source).sort(), [
+      "automatic",
+      "manual",
+    ]);
+    assert.equal(s.txs().length, 4);
+    assert.throws(() => recentScheduleTransactions(s, "missing"), /not found/);
   } finally {
     s.close();
   }

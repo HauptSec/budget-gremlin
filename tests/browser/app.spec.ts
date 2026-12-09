@@ -375,6 +375,10 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
     },
   });
   expect(created.ok()).toBeTruthy();
+  await page.getByRole("button", { name: "Recent activity Calendar fixture utility" }).click();
+  await expect(page.getByRole("heading", { name: "Recent activity · Calendar fixture utility" })).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Automatically matched");
+  await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await page
     .getByRole("button", { name: /Calendar fixture utility.*paid/ })

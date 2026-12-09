@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { shiftMonth } from "../../packages/domain/index.ts";
 import { Store } from "./db.ts";
 import {
   month,
@@ -209,6 +210,48 @@ function shortTx(t: Transaction) {
     account_id: t.account_id,
   };
 }
+/** Confirmed calendar matches only; no merchant-only guesses or ledger changes. */
+export function recentScheduleTransactions(s: Store, scheduleId: string) {
+  const schedule = s.get<Schedule>("recurring", scheduleId);
+  if (!schedule)
+    throw Object.assign(new Error("Recurring plan not found"), {
+      statusCode: 404,
+    });
+  const today = householdToday(s),
+    from = shiftMonth(today, -3);
+  const months: string[] = [];
+  for (
+    let m = from.slice(0, 7);
+    m <= today.slice(0, 7);
+    m = shiftMonth(m + "-01", 1).slice(0, 7)
+  )
+    months.push(m);
+  const seen = new Set<string>();
+  const rows = months
+    .flatMap((m) => calendar(s, m).items)
+    .flatMap((o) => {
+      const t = o.transaction;
+      if (
+        o.schedule_id !== scheduleId ||
+        !t ||
+        t.date < from ||
+        t.date > today ||
+        seen.has(t.id)
+      )
+        return [];
+      seen.add(t.id);
+      return [
+        {
+          ...t,
+          match_source: o.match_source,
+          scheduled_date: o.scheduled_date,
+        },
+      ];
+    })
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  return { from, through: today, rows };
+}
+
 export function calendar(s: Store, m: string) {
   month.parse(m);
   const transferCategories = new Set(

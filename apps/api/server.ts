@@ -6,6 +6,7 @@ import {
   deleteSchedule,
   saveException,
   recurringSuggestions,
+  recentScheduleTransactions,
   dismissSuggestion,
   linkSuggestion,
   syncRecurringPlan,
@@ -1692,6 +1693,13 @@ export async function createServer(
     "/api/v1/recurring/occurrence",
     "Reschedule, skip, or match an occurrence",
     async (req) => saveException(store, req.user.id, req.body),
+  );
+  route(
+    "GET",
+    "/api/v1/recurring/:id/recent-transactions",
+    "Confirmed recurring-plan transactions from the rolling past three months",
+    async (req) =>
+      recentScheduleTransactions(store, (req.params as { id: string }).id),
   );
   route(
     "GET",

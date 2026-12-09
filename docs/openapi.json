@@ -2510,6 +2510,29 @@
         }
       }
     },
+    "/api/v1/recurring/{id}/recent-transactions": {
+      "get": {
+        "summary": "Confirmed recurring-plan transactions from the rolling past three months",
+        "tags": [
+          "recurring"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/recurring/suggestions": {
       "get": {
         "summary": "Detect recurring patterns without AI",
