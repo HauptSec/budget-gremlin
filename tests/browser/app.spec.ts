@@ -526,6 +526,7 @@ test("PWA remains installable through the browser without in-app prompt", async 
 }) => {
   await login(page);
   await expect(page.locator(".topbar")).toHaveCount(0);
+  await expect(page.locator(".main-wrap > footer")).toHaveCount(0);
   await expect(page.getByText("Small habits. Big difference.")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(
     0,

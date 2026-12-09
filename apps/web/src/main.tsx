@@ -277,12 +277,6 @@ function App() {
             <SettingsPage {...content} />
           )}
         </main>
-        <footer>
-          Made for a little more peace of mind.
-          <span>
-            Budget Gremlin <Leaf size={13} />
-          </span>
-        </footer>
       </div>
       {toast && (
         <div className="toast" role="status">

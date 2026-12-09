@@ -748,18 +748,6 @@ main {
   align-items: center;
   gap: 8px;
 }
-.main-wrap > footer {
-  padding: 19px 35px 24px;
-  display: flex;
-  justify-content: space-between;
-  color: #64715f;
-  font-size: 9px;
-}
-.main-wrap > footer > span {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
 .transactions-toolbar {
   display: flex;
   justify-content: space-between;
@@ -1974,10 +1962,6 @@ summary {
     font-size: 9px;
     line-height: 1.7;
   }
-  .main-wrap > footer {
-    padding: 13px 18px 25px;
-    font-size: 8px;
-  }
   .segmented button {
     font-size: 10px;
     padding: 8px;
@@ -2159,9 +2143,6 @@ summary {
 }
 :root[data-theme="dark"] .pill {
   color: #c3d7b7;
-}
-:root[data-theme="dark"] footer {
-  color: #a5b1a5;
 }
 .rule-condition {
   display: flex;

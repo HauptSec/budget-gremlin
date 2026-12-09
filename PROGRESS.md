@@ -105,3 +105,5 @@ Removed the desktop top bar, its breadcrumbs, install button and user initial. T
 The bottom-left Logout icon now shows its name on hover and keyboard focus.
 
 The sidebar workspace tile now shows the live household name from Settings and its initials, without a subtitle or chevron.
+
+Removed the repeated site footer and its decorative leaf icon across app pages; mobile shell and desktop layout verified.
