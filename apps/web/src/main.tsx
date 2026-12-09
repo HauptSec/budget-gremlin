@@ -248,10 +248,6 @@ function App() {
           </div>
           <div className="top-actions">
             <InstallApp />
-            <span className="private-badge">
-              <span />
-              Private & self-hosted
-            </span>
             <button
               className="icon-btn"
               onClick={() => setTheme(theme === "light" ? "dark" : "light")}

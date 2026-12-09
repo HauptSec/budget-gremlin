@@ -552,3 +552,30 @@ test("PWA install guidance and standalone display", async ({ page }) => {
     id: "/",
   });
 });
+
+test("bills and income list filters and sorts without the top-right privacy badge", async ({ page }) => {
+  await login(page);
+  await expect(page.getByText("Private & self-hosted", { exact: true })).toHaveCount(0);
+  const auth = await (await page.request.get("/api/v1/auth/me")).json();
+  const meta = await (await page.request.get("/api/v1/meta")).json();
+  const base = { revision: 0, estimated: false, account_id: null, merchant: "", frequency: "monthly", start_date: meta.today.slice(0, 7) + "-01", end_date: null, active: true, auto_match: false };
+  for (const row of [
+    { id: "filter-income", name: "A paycheck fixture", kind: "income", category_id: "income", amount: 90000, days: [25] },
+    { id: "filter-bill", name: "Z rent fixture", kind: "bill", category_id: "housing", amount: 100000, days: [5] },
+  ]) {
+    const response = await page.request.post("/api/v1/recurring", { headers: { "X-CSRF-Token": auth.csrf }, data: { ...base, ...row } });
+    expect(response.ok()).toBeTruthy();
+  }
+  await page.getByRole("button", { name: "Bills & Income", exact: true }).click();
+  const names = page.locator(".recurring-row h3");
+  await expect(names).toHaveText(["A paycheck fixture", "Z rent fixture"]);
+  await page.getByLabel("Show items").selectOption("bill");
+  await expect(names).toHaveText(["Z rent fixture"]);
+  await page.getByLabel("Show items").selectOption("");
+  await page.getByLabel("Sort items").selectOption("due");
+  await expect(names).toHaveText(["Z rent fixture", "A paycheck fixture"]);
+  await page.getByLabel("Sort items").selectOption("amount_asc");
+  await expect(names).toHaveText(["A paycheck fixture", "Z rent fixture"]);
+  await page.getByLabel("Show items").selectOption("income");
+  await expect(names).toHaveText(["A paycheck fixture"]);
+});

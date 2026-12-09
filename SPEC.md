@@ -364,3 +364,7 @@ Reports and report exports exclude confirmed transfer pairs regardless of their 
 - The responsive app provides an install action when running in a browser. Use the browser installation prompt when supported; give platform steps for Safari on macOS/iOS. Hide the action in standalone display mode.
 - Manifest scope and identity cover the app origin. Each device needs private-hostname resolution and trust for the private HTTPS certificate authority. Never persist financial API responses for offline use.
 - The recurring schedule navigation/page label is Bills & Income; routes and APIs remain compatible.
+
+### Bills & Income list controls
+
+The scheduled-items list defaults to case-insensitive alphabetical order, filters by item type, and can sort by next expected due date, amount in either direction, or category. Next due dates respect the household day, schedule frequency, pause/end status and short-month clamping. Remove the top-right Private & self-hosted badge.

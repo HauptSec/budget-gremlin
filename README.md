@@ -179,3 +179,5 @@ Reports and report CSV exports exclude confirmed transfer pairs and imported US 
 ### Install as an app
 
 Open the trusted private HTTPS address on each device and sign in. Select **Install app** in Budget Gremlin. On Chrome or Edge, use **Install on this device** when offered. On iPhone or iPad Safari, tap **Share → Add to Home Screen**, then Add (and choose **Open as Web App** if offered). On macOS Safari, use **File → Add to Dock**. Apple's browsers require these browser menu steps; websites cannot trigger them with one click. After installation, Budget Gremlin opens in a standalone window. Each device needs local DNS for the private hostname and trust for the server's public certificate authority; see [deployment instructions](deploy/README.md). The service worker stores only the static offline page/icon, not account data or API responses.
+
+On **Bills & Income**, the scheduled list starts in alphabetical order. Use **Show items** to filter income, bills, subscriptions, allowances or transfers, and **Sort items** for next due date, amount or category. The next due date uses each schedule’s frequency and month-end rule; paused or ended items sort last.

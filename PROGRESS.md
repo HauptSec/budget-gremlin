@@ -93,3 +93,7 @@ Accounts hides archived accounts by default and offers Show archived accounts to
 ## PWA install and schedule navigation
 
 Added a visible Install app action with browser install prompt support and Safari device-specific installation steps. Standalone installations hide the action. The manifest now declares a stable app identity and scope; Apple home-screen metadata is present. Financial API responses remain outside the service-worker cache. The recurring schedule area is labeled Bills & Income while its route/API stay compatible. Verified lint, typecheck, production build, and focused browser checks for installation guidance, standalone display, accessibility and 360px layouts.
+
+## Bills & Income display controls
+
+Added item-type and sort controls (name by default, next due, amount and category). Removed the top-right privacy badge. Verified 46 API/domain tests, lint, types, build and focused browser interaction.

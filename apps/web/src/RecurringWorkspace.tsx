@@ -11,6 +11,7 @@ import { api, money, dollars } from "./api";
 import { Alert, Button, Empty, Field, Loading, Modal } from "./ui";
 import { frequencies } from "../../../packages/recurring/options.ts";
 import type { Schedule } from "../../../packages/recurring/index.ts";
+import { recurringList } from "./recurringList";
 
 const labels: Record<string, string> = {
   once: "One time",
@@ -62,7 +63,11 @@ export function RecurringWorkspace({
     [busy, setBusy] = useState(false),
     [status, setStatus] = useState("all"),
     [account, setAccount] = useState(""),
-    [filter, setFilter] = useState("");
+    [filter, setFilter] = useState(""),
+    [kindFilter, setKindFilter] = useState(""),
+    [sort, setSort] = useState<
+      "name" | "due" | "amount_desc" | "amount_asc" | "category"
+    >("name");
   async function action(path: string, body: unknown, method?: string) {
     setBusy(true);
     setError("");
@@ -103,6 +108,14 @@ export function RecurringWorkspace({
   const categoryName = (id: string) =>
     meta.data.categories.find((c: any) => c.id === id)?.name ||
     "Unknown category";
+  const visibleSchedules = recurringList(
+    recurring.data,
+    today,
+    filter,
+    kindFilter,
+    sort,
+    categoryName,
+  );
   return (
     <>
       <div className="page-title">
@@ -312,79 +325,104 @@ export function RecurringWorkspace({
           <section className="panel recurring-panel">
             <div className="panel-heading">
               <h2>Your scheduled items</h2>
-              <Field label="Find recurring items">
-                <input
-                  value={filter}
-                  onChange={(e) => setFilter(e.target.value)}
-                  placeholder="Search by name"
-                />
-              </Field>
+              <div className="filters">
+                <Field label="Find recurring items">
+                  <input
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Search by name"
+                  />
+                </Field>
+                <Field label="Show items">
+                  <select
+                    value={kindFilter}
+                    onChange={(e) => setKindFilter(e.target.value)}
+                  >
+                    <option value="">All items</option>
+                    <option value="income">Income</option>
+                    <option value="bill">Bills</option>
+                    <option value="subscription">Subscriptions</option>
+                    <option value="allowance">Allowances</option>
+                    <option value="transfer">Transfers</option>
+                  </select>
+                </Field>
+                <Field label="Sort items">
+                  <select
+                    value={sort}
+                    onChange={(e) => setSort(e.target.value as typeof sort)}
+                  >
+                    <option value="name">Name (A–Z)</option>
+                    <option value="due">Next due date</option>
+                    <option value="amount_desc">Amount (high to low)</option>
+                    <option value="amount_asc">Amount (low to high)</option>
+                    <option value="category">Category (A–Z)</option>
+                  </select>
+                </Field>
+              </div>
             </div>
             {!recurring.data.length ? (
               <Empty title="Make room for what's coming">
                 Add your first income, bill, subscription, transfer or spending
                 allowance.
               </Empty>
+            ) : !visibleSchedules.length ? (
+              <p className="muted">No scheduled items match these filters.</p>
             ) : (
               <div className="recurring-list">
-                {recurring.data
-                  .filter((r: Schedule) =>
-                    r.name.toLowerCase().includes(filter.toLowerCase()),
-                  )
-                  .map((r: Schedule) => (
-                    <article key={r.id} className="recurring-row">
-                      <div>
-                        <h3>
-                          {r.name} {!r.active && <small>Paused</small>}
-                        </h3>
-                        <p>{scheduleLabel(r)}</p>
-                        <small>
-                          {categoryName(r.category_id)} · {r.kind}
-                          {r.account_id
-                            ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived account"}`
-                            : " · any account"}
-                        </small>
-                      </div>
-                      <strong>
-                        {r.estimated ? "≈ " : ""}
-                        {money(r.amount)}
-                      </strong>
-                      <div className="recurring-toolbar">
-                        <Button
-                          variant="secondary"
-                          onClick={() => {
-                            setError("");
-                            setEditing(r);
-                          }}
-                        >
-                          Edit <span className="sr-only">{r.name}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          disabled={busy}
-                          onClick={() =>
-                            void action("/recurring", {
-                              ...r,
-                              active: !r.active,
-                            })
-                          }
-                        >
-                          {r.active ? "Pause" : "Resume"}
-                          <span className="sr-only"> {r.name}</span>
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          disabled={busy}
-                          onClick={() => {
-                            setError("");
-                            setDeleting(r);
-                          }}
-                        >
-                          Delete <span className="sr-only">{r.name}</span>
-                        </Button>
-                      </div>
-                    </article>
-                  ))}
+                {visibleSchedules.map((r: Schedule) => (
+                  <article key={r.id} className="recurring-row">
+                    <div>
+                      <h3>
+                        {r.name} {!r.active && <small>Paused</small>}
+                      </h3>
+                      <p>{scheduleLabel(r)}</p>
+                      <small>
+                        {categoryName(r.category_id)} · {r.kind}
+                        {r.account_id
+                          ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived account"}`
+                          : " · any account"}
+                      </small>
+                    </div>
+                    <strong>
+                      {r.estimated ? "≈ " : ""}
+                      {money(r.amount)}
+                    </strong>
+                    <div className="recurring-toolbar">
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setError("");
+                          setEditing(r);
+                        }}
+                      >
+                        Edit <span className="sr-only">{r.name}</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() =>
+                          void action("/recurring", {
+                            ...r,
+                            active: !r.active,
+                          })
+                        }
+                      >
+                        {r.active ? "Pause" : "Resume"}
+                        <span className="sr-only"> {r.name}</span>
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        disabled={busy}
+                        onClick={() => {
+                          setError("");
+                          setDeleting(r);
+                        }}
+                      >
+                        Delete <span className="sr-only">{r.name}</span>
+                      </Button>
+                    </div>
+                  </article>
+                ))}
               </div>
             )}
           </section>
