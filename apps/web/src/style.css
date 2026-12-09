@@ -261,29 +261,6 @@ a:focus-visible {
   background: #64845d;
   margin-left: auto;
 }
-.sidebar-note {
-  margin-top: auto;
-  padding: 22px 13px 25px;
-  color: var(--muted);
-}
-.sidebar-note > svg {
-  margin-bottom: 13px;
-  color: #779272;
-}
-.sidebar-note strong {
-  font-size: 11px;
-  display: block;
-  color: var(--ink);
-}
-.sidebar-note p {
-  font-size: 11px;
-  line-height: 1.7;
-  margin: 7px 0 18px;
-}
-.sidebar-note > span {
-  font-size: 7px;
-  letter-spacing: 1.2px;
-}
 .user {
   border-top: 1px solid var(--border);
   display: flex;
@@ -324,45 +301,22 @@ a:focus-visible {
   flex: 1;
   min-width: 0;
 }
-.topbar {
-  height: 73px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 35px;
-  background: var(--sidebar);
+.sidebar-bottom {
+  margin-top: auto;
 }
-.topbar > div,
-.top-actions,
-.breadcrumb {
+.theme-switch {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 12px;
-}
-.breadcrumb {
-  font-size: 11px;
-  color: var(--muted);
-}
-.breadcrumb strong {
-  font-weight: 500;
+  padding: 12px 13px;
+  border-radius: 7px;
   color: var(--ink);
+  font-size: 12px;
+  text-align: left;
 }
-.top-actions {
-  gap: 22px;
-}
-.private-badge {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  font-size: 10px;
-  color: var(--muted);
-}
-.private-badge > span {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: #6d9275;
+.theme-switch:hover {
+  background: var(--soft);
 }
 .icon-btn {
   display: inline-flex;
@@ -1823,9 +1777,6 @@ summary {
   main {
     padding: 28px 24px;
   }
-  .topbar {
-    padding: 0 24px;
-  }
   .page-title {
     align-items: flex-start;
   }
@@ -1932,28 +1883,15 @@ summary {
   .main-wrap {
     margin-left: 0;
   }
-  .topbar {
-    height: 62px;
-    padding: 0 18px;
-  }
   .mobile-menu {
     display: inline-flex;
+    margin: 13px 0 0 14px;
   }
   .mobile-close {
     display: inline-flex;
     position: absolute;
     right: 6px;
     top: 6px;
-  }
-  .private-badge {
-    display: none;
-  }
-  .top-actions {
-    gap: 10px;
-  }
-  .breadcrumb {
-    font-size: 10px;
-    gap: 5px;
   }
   main {
     padding: 25px 17px;

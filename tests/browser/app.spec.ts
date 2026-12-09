@@ -511,46 +511,14 @@ test("archived accounts are hidden by default and can be shown", async ({
   ).toBeVisible();
 });
 
-test("PWA install guidance and standalone display", async ({ page }) => {
+test("PWA remains installable through the browser without in-app prompt", async ({ page }) => {
   await login(page);
-  await page.getByRole("button", { name: "Install app" }).click();
-  await expect(
-    page.getByRole("heading", { name: "Install Budget Gremlin" }),
-  ).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText(/Add to Dock|browser's Install app/);
-  await page.getByRole("button", { name: "Close dialog" }).click();
-  await page.emulateMedia({ media: "screen" });
-  await page.addInitScript(() => {
-    const original = window.matchMedia.bind(window);
-    window.matchMedia = (query) =>
-      query === "(display-mode: standalone)"
-        ? ({
-            matches: true,
-            media: query,
-            onchange: null,
-            addListener() {},
-            removeListener() {},
-            addEventListener() {},
-            removeEventListener() {},
-            dispatchEvent() {
-              return true;
-            },
-          } as MediaQueryList)
-        : original(query);
-  });
-  await page.reload();
-  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(
-    0,
-  );
-  const manifest = await (
-    await page.request.get("/manifest.webmanifest")
-  ).json();
-  expect(manifest).toMatchObject({
-    name: "Budget Gremlin",
-    display: "standalone",
-    scope: "/",
-    id: "/",
-  });
+  await expect(page.locator(".topbar")).toHaveCount(0);
+  await expect(page.getByText("Small habits. Big difference.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
+  expect(manifest).toMatchObject({name: "Budget Gremlin", display: "standalone", scope: "/", id: "/"});
 });
 
 test("bills and income list filters and sorts without the top-right privacy badge", async ({ page }) => {

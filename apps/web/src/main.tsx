@@ -1,7 +1,6 @@
 import type { Schedule } from "../../../packages/recurring/index.ts";
 import { RecurringWorkspace, ScheduleEditor } from "./RecurringWorkspace";
 import { AiWorkspace } from "./AiWorkspace";
-import { InstallApp } from "./InstallApp";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -201,12 +200,16 @@ function App() {
             </button>
           ))}
         </nav>
-        <div className="sidebar-note">
-          <Leaf size={19} />
-          <strong>Small habits. Big difference.</strong>
-          <p>A little attention today goes a long way.</p>
-          <span>YOUR MONEY. YOUR SERVER.</span>
-        </div>
+        <div className="sidebar-bottom">
+          <button
+            className="theme-switch"
+            type="button"
+            onClick={() => setTheme(theme === "light" ? "dark" : "light")}
+            aria-label="Toggle color theme"
+          >
+            {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
+            {theme === "light" ? "Dark mode" : "Light mode"}
+          </button>
         <div className="user">
           <span className="avatar">{user.name[0]}</span>
           <div>
@@ -228,36 +231,16 @@ function App() {
             <LogOut size={17} />
           </button>
         </div>
+        </div>
       </aside>
       <div className="main-wrap">
-        <header className="topbar">
-          <div>
-            <button
-              className="icon-btn mobile-menu"
-              onClick={() => setMobile(true)}
-              aria-label="Open navigation"
-            >
-              <Menu size={20} />
-            </button>
-            <span className="breadcrumb">
-              My workspace <ChevronRight size={13} />{" "}
-              <strong>
-                {nav.find((n) => n[0] === page)?.[1] || "Overview"}
-              </strong>
-            </span>
-          </div>
-          <div className="top-actions">
-            <InstallApp />
-            <button
-              className="icon-btn"
-              onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-              aria-label="Toggle color theme"
-            >
-              {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-            </button>
-            <span className="avatar small">{user.name[0]}</span>
-          </div>
-        </header>
+        <button
+          className="icon-btn mobile-menu"
+          onClick={() => setMobile(true)}
+          aria-label="Open navigation"
+        >
+          <Menu size={20} />
+        </button>
         <main id="main" tabIndex={-1}>
           {page === "overview" ? (
             <Overview {...content} />
