@@ -374,3 +374,7 @@ The scheduled-items list defaults to case-insensitive alphabetical order, filter
 - Owner can invite a member and edit that member's name and email; member activation requires a one-time, 48-hour link and a password they choose. The owner cannot view member passwords.
 - All users can change their own name/email after confirming their current password, change their own password, and revoke their own sessions. Email and password changes revoke other sessions. Owner removal disables the member and revokes all sessions.
 - Sessions expire absolutely after 60 minutes from sign-in and require reauthentication. Cookie lifetime matches. Sensitive actions retain origin and CSRF checks.
+
+### Duplicate joint-account feeds
+
+Allow an explicitly confirmed second SimpleFIN view of the same checking account to map to one local account only when both discovered names end with the same four account digits. Keep the primary balance. Auto-alias only unique exact posted transactions across different linked feed keys, preserving canonical transaction edits. Quarantine ambiguity, pending changes and CSV overlaps for review.

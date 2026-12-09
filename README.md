@@ -185,3 +185,7 @@ On **Bills & Income**, the scheduled list starts in alphabetical order. Use **Sh
 ### Household members and sessions
 
 The owner can create a one-time invitation from Settings → Household. The invitee chooses their own 12+ character password and joins as a member. The owner can update a member's name and sign-in email or remove access. Members can update their own profile under Settings → Security & activity by confirming their current password; everyone can change their own password there. Sessions expire 60 minutes after sign-in and require a new login. Email changes revoke other sessions, and removing a member revokes all of their sessions. Invitation links are single-use and expire after 48 hours; share them privately.
+
+### Joint account shown in multiple bank feeds
+
+If SimpleFIN discovers the same joint checking account twice, link the second provider view to the existing local account using **Same joint account**, then confirm the matching account suffix. The primary feed remains the source of its displayed balance. Unique exact posted transactions from the two explicitly linked feeds share one ledger transaction; description/date/amount ambiguities remain in duplicate review. Existing categories, notes and manual edits are retained. Do not link distinct accounts together.

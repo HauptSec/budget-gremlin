@@ -105,6 +105,7 @@ export type Account = z.infer<typeof accountSchema> & {
   balance?: number | null;
   balance_at?: string | null;
   provider_id?: string | null;
+  provider_ids?: string[];
 };
 export const budgetSchema = z.object({
   month,

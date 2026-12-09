@@ -5,7 +5,7 @@ import {
 } from "../../packages/connectors/simplefin.ts";
 import { seal, unseal } from "./security.ts";
 import { cents, classify, plusDays } from "../../packages/domain/index.ts";
-import type { Transaction } from "../../packages/shared/schema.ts";
+import type { Account, Transaction } from "../../packages/shared/schema.ts";
 type Connection = {
   id: string;
   provider: string;
@@ -22,6 +22,24 @@ type Connection = {
   recent_day?: string;
   last_range?: { start: string; end: string; mode: string };
 };
+export function linkedProviderIds(a: Account): string[] {
+  return [
+    ...new Set(
+      [a.provider_id, ...(a.provider_ids || [])].filter(
+        (id): id is string => !!id,
+      ),
+    ),
+  ];
+}
+
+export function providerFingerprint(description: string) {
+  return description
+    .normalize("NFKC")
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase();
+}
+
 export function publicConnections(s: Store) {
   return s.all<Connection>("connections").map(({ secret, ...c }) => c);
 }
@@ -127,13 +145,16 @@ export async function syncConnection(
         });
         const account = s
           .accounts()
-          .find((a) => a.provider_id === id + ":" + remote.id);
+          .find((a) => linkedProviderIds(a).includes(id + ":" + remote.id));
         if (!account) continue;
-        s.put("accounts", account.id, {
-          ...account,
-          balance: cents(remote.balance),
-          balance_at: new Date(remote["balance-date"] * 1000).toISOString(),
-        });
+        // The primary feed owns the balance; secondary views of a joint account
+        // supply transaction aliases without replacing its displayed balance.
+        if (account.provider_id === id + ":" + remote.id)
+          s.put("accounts", account.id, {
+            ...account,
+            balance: cents(remote.balance),
+            balance_at: new Date(remote["balance-date"] * 1000).toISOString(),
+          });
         for (const r of remote.transactions || []) {
           const key = `simplefin:${id}:${remote.id}:${r.id}`,
             alias = s.db
@@ -207,7 +228,8 @@ export async function syncConnection(
               (t) =>
                 t.account_id === account.id &&
                 t.amount === amount &&
-                t.merchant.toLowerCase() === r.description.toLowerCase() &&
+                providerFingerprint(t.raw_description || t.merchant) ===
+                  providerFingerprint(r.description) &&
                 Math.abs(+new Date(t.date) - +new Date(date)) <= 3 * 86400000,
             );
           const next = classify(
@@ -218,6 +240,41 @@ export async function syncConnection(
               r.description.trim().toLowerCase(),
             )?.category_id,
           );
+          const sameRemoteFingerprint = (remote.transactions || []).filter(
+            (item) =>
+              !item.pending &&
+              new Date(item.posted * 1000).toISOString().slice(0, 10) ===
+                date &&
+              cents(item.amount) === amount &&
+              providerFingerprint(item.description) ===
+                providerFingerprint(r.description),
+          ).length;
+          // Only an explicitly linked second view of this *same local account*
+          // can auto-alias a unique exact posted transaction from another feed.
+          // Same-day same-amount purchases in one feed and CSV overlaps remain
+          // reviewable, never silently merged.
+          const auto =
+            linkedProviderIds(account).length > 1 &&
+            !r.pending &&
+            sameRemoteFingerprint === 1 &&
+            candidates.length === 1 &&
+            candidates[0].source === "simplefin" &&
+            candidates[0].status === "posted" &&
+            candidates[0].date === date &&
+            candidates[0].raw_description &&
+            providerFingerprint(candidates[0].raw_description) ===
+              providerFingerprint(r.description) &&
+            !!s.db
+              .prepare(
+                "SELECT 1 FROM source_aliases WHERE transaction_id=? AND source_key LIKE 'simplefin:%' AND source_key NOT LIKE ? LIMIT 1",
+              )
+              .get(candidates[0].id, `simplefin:${id}:${remote.id}:%`);
+          if (auto) {
+            s.db
+              .prepare("INSERT INTO source_aliases VALUES(?,?,NULL)")
+              .run(key, candidates[0].id);
+            continue;
+          }
           if (candidates.length) {
             if (!s.get("sync_quarantine", key)) {
               s.put("duplicates", tx.id, {

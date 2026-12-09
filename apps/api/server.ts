@@ -51,6 +51,7 @@ import {
   ruleSchema,
   transactionSchema,
   type Transaction,
+  type Account,
   type Category,
   type Budget,
   type Rule,
@@ -70,6 +71,7 @@ import {
   syncConnection,
   disconnectConnection,
   publicConnections,
+  linkedProviderIds,
 } from "./sync.ts";
 import { createBackup } from "./backup.ts";
 declare module "fastify" {
@@ -1503,6 +1505,7 @@ export async function createServer(
             provider_id: z.string().min(1),
             account_id: z.string().min(1).nullish(),
             new_account: accountSchema.optional(),
+            shared_account: z.boolean().optional(),
           })
           .parse(req.body);
       if ((!b.account_id && !b.new_account) || (b.account_id && b.new_account))
@@ -1511,17 +1514,36 @@ export async function createServer(
         );
       const existing = store
         .accounts()
-        .find((x) => x.provider_id === connection + ":" + b.provider_id);
+        .find((x) =>
+          linkedProviderIds(x).includes(connection + ":" + b.provider_id),
+        );
       if (existing && existing.id !== b.account_id)
         throw new Error("Provider account already linked");
       const a = b.new_account
         ? { ...b.new_account, id: uid() }
-        : store.get("accounts", b.account_id!);
+        : store.get<Account>("accounts", b.account_id!);
       if (!a) throw new Error("Account not found");
-      if (a.provider_id && a.provider_id !== connection + ":" + b.provider_id)
-        throw new Error(
-          "Local account is already linked to a different provider account",
-        );
+      const remoteKey = connection + ":" + b.provider_id;
+      const secondary = !!a.provider_id && a.provider_id !== remoteKey;
+      if (secondary) {
+        if (!b.shared_account || b.new_account)
+          throw new Error(
+            "Confirm this is another view of the same bank account",
+          );
+        const first = store.get<{ name: string }>("discovered", a.provider_id!);
+        const second = store.get<{ name: string }>("discovered", remoteKey);
+        const suffix = (name?: string) => name?.match(/\((\d{4})\)\s*$/)?.[1];
+        if (
+          a.type !== "checking" ||
+          !first ||
+          !second ||
+          !suffix(first.name) ||
+          suffix(first.name) !== suffix(second.name)
+        )
+          throw new Error(
+            "Account number suffix does not match the primary bank account",
+          );
+      }
       const c = store.get<{ start: string; cursor: string; next_run: number }>(
         "connections",
         connection,
@@ -1533,14 +1555,23 @@ export async function createServer(
       store.atomic(() => {
         store.put("accounts", a.id as string, {
           ...a,
-          provider_id: connection + ":" + b.provider_id,
+          provider_id: a.provider_id || remoteKey,
+          provider_ids: secondary
+            ? [...new Set([...(a.provider_ids || []), remoteKey])]
+            : a.provider_ids,
         });
         store.put("connections", connection, {
           ...c,
           cursor: c.start,
           next_run: Date.now(),
         });
-        store.audit(req.user.id, "link-account", a.id as string);
+        store.audit(
+          req.user.id,
+          secondary ? "link-shared-account-feed" : "link-account",
+          a.id as string,
+          undefined,
+          { provider_key: remoteKey },
+        );
       });
       return { ok: true };
     },

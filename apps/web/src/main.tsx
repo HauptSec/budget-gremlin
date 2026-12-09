@@ -4466,11 +4466,26 @@ function AccountLinkRow({
   onError,
 }: any) {
   const client = useQueryClient();
-  const linked = accounts.find(
-    (a: Account) => a.provider_id === connection.id + ":" + remote.id,
+  const linked = accounts.find((a: Account) =>
+    [a.provider_id, ...(a.provider_ids || [])].includes(
+      connection.id + ":" + remote.id,
+    ),
   );
   const [selection, setSelection] = useState("");
   const [busy, setBusy] = useState(false);
+  const [shared, setShared] = useState(false);
+  const suffix = (name: string) => name.match(/\((\d{4})\)\s*$/)?.[1];
+  const sharedOptions = accounts.filter(
+    (a: Account) =>
+      !a.archived &&
+      !!a.provider_id &&
+      a.type === "checking" &&
+      suffix(remote.name) &&
+      a.name.includes(suffix(remote.name)!) &&
+      ![a.provider_id, ...(a.provider_ids || [])].includes(
+        connection.id + ":" + remote.id,
+      ),
+  );
   return (
     <form
       className="inset-form"
@@ -4491,7 +4506,10 @@ function AccountLinkRow({
                     opening_balance: 0,
                   },
                 }
-              : { account_id: selection }),
+              : {
+                  account_id: selection,
+                  ...(shared ? { shared_account: true } : {}),
+                }),
           });
           await client.invalidateQueries();
           notice("Account linked. Sync again to import its transactions.");
@@ -4512,7 +4530,10 @@ function AccountLinkRow({
               aria-label="Local account"
               required
               value={selection}
-              onChange={(e) => setSelection(e.target.value)}
+              onChange={(e) => {
+                setSelection(e.target.value);
+                setShared(false);
+              }}
             >
               <option value="">Choose an account</option>
               <option value="new">Create a new account</option>
@@ -4523,8 +4544,24 @@ function AccountLinkRow({
                     {a.name}
                   </option>
                 ))}
+              {sharedOptions.map((a: Account) => (
+                <option key={a.id} value={a.id}>
+                  Same joint account: {a.name}
+                </option>
+              ))}
             </select>
           </Field>
+          {sharedOptions.some((a: Account) => a.id === selection) && (
+            <label className="check-label">
+              <input
+                type="checkbox"
+                checked={shared}
+                onChange={(e) => setShared(e.target.checked)}
+              />{" "}
+              I confirm this is another feed for the same account ending{" "}
+              {suffix(remote.name)}
+            </label>
+          )}
           {selection === "new" && (
             <>
               <Field label="Account name">
@@ -4553,7 +4590,14 @@ function AccountLinkRow({
               </p>
             </>
           )}
-          <Button disabled={!selection || busy}>
+          <Button
+            disabled={
+              !selection ||
+              busy ||
+              (sharedOptions.some((a: Account) => a.id === selection) &&
+                !shared)
+            }
+          >
             {busy
               ? "Linking…"
               : selection === "new"

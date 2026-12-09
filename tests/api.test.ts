@@ -904,3 +904,116 @@ test("60-minute sessions expire and profile/member changes enforce ownership", a
     await f.close();
   }
 });
+
+test("explicit same-account feed links and unique posted duplicates auto-reconcile", async () => {
+  const f = await fixture();
+  try {
+    const posted = Math.floor(Date.now() / 1000);
+    const original = "Shared feed fixture unique payment";
+    const provider = {
+      async claim() {
+        return "fixture-access";
+      },
+      async fetch() {
+        return {
+          accounts: ["primary", "secondary"].map((id) => ({
+            id,
+            name:
+              id === "primary"
+                ? "Joint Checking (3892)"
+                : "Checking - 3892 (3892)",
+            currency: "USD",
+            balance: "900.00",
+            "balance-date": posted,
+            transactions: [
+              {
+                id: "provider-" + id,
+                posted,
+                amount: "-12.34",
+                description: original,
+              },
+            ],
+          })),
+        };
+      },
+    };
+    const connection = await connectSimplefin(
+      f.store,
+      "demo-owner",
+      "fixture",
+      "2025-01-01",
+      provider,
+    );
+    f.store.put("accounts", "checking", {
+      ...f.store.get<any>("accounts", "checking"),
+      provider_id: connection.id + ":primary",
+    });
+    assert.equal(
+      (await syncConnection(f.store, connection.id, "test", provider)).inserted,
+      1,
+    );
+    const before = f.store.txs().find((t) => t.raw_description === original)!;
+    f.store.saveTx({
+      ...before,
+      locked: true,
+      notes: "keep this edit",
+      revision: before.revision + 1,
+    });
+    const linkUrl = "/connections/" + connection.id + "/link";
+    assert.notEqual(
+      (
+        await f.call("POST", linkUrl, {
+          provider_id: "secondary",
+          account_id: "checking",
+        })
+      ).statusCode,
+      200,
+    );
+    const secondaryKey = connection.id + ":secondary";
+    const discovered = f.store.get<any>("discovered", secondaryKey)!;
+    f.store.put("discovered", secondaryKey, {
+      ...discovered,
+      name: "Checking - 9999 (9999)",
+    });
+    assert.notEqual(
+      (
+        await f.call("POST", linkUrl, {
+          provider_id: "secondary",
+          account_id: "checking",
+          shared_account: true,
+        })
+      ).statusCode,
+      200,
+    );
+    f.store.put("discovered", secondaryKey, discovered);
+    const linked = await f.call("POST", linkUrl, {
+      provider_id: "secondary",
+      account_id: "checking",
+      shared_account: true,
+    });
+    assert.equal(linked.statusCode, 200, linked.body);
+    const result = await syncConnection(
+      f.store,
+      connection.id,
+      "test",
+      provider,
+    );
+    assert.equal(result.inserted, 0);
+    assert.equal(result.flagged, 0);
+    assert.equal(
+      f.store.txs().filter((t) => t.raw_description === original).length,
+      1,
+    );
+    const aliases = f.store.db
+      .prepare(
+        "SELECT transaction_id FROM source_aliases WHERE source_key LIKE 'simplefin:%provider-%'",
+      )
+      .all();
+    assert.equal(aliases.length, 2);
+    assert.ok(aliases.every((row) => row.transaction_id === before.id));
+    assert.equal(f.store.tx(before.id)?.notes, "keep this edit");
+    assert.equal(f.store.get<any>("accounts", "checking")?.balance, 90000);
+  } finally {
+    await f.close();
+  }
+});

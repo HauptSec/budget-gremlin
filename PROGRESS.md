@@ -115,3 +115,7 @@ Removed the household name and initials card from the left navigation. Household
 ## Household user management
 
 Settings now supports current-password-confirmed profile updates and owner editing of member names/emails; existing invite and password-change flows remain. Sessions expire 60 minutes after sign-in, with cookie lifetime aligned and background cleanup. Synthetic auth coverage confirms expiry and privilege checks.
+
+## Shared joint-account feeds
+
+Added explicit link of a second discovered checking feed with a matching four-digit account suffix, primary balance protection, and exact unique posted transaction aliasing across feeds. Ambiguous overlaps remain in review. Synthetic API tests cover rejection without confirmation or matching suffix, alias creation, and preservation of a manual edit.
