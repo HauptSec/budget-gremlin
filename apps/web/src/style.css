@@ -280,6 +280,27 @@ a:focus-visible {
 .user > button {
   margin-left: auto;
 }
+.logout-button {
+  position: relative;
+}
+.logout-button::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  padding: 7px 10px;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--sidebar);
+  font-size: 11px;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.logout-button:hover::after,
+.logout-button:focus::after {
+  opacity: 1;
+}
 .avatar {
   display: grid;
   place-items: center;

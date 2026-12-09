@@ -114,7 +114,7 @@ test("logout protects the ledger and service worker never caches financial API",
   page,
 }) => {
   await login(page);
-  await page.getByRole("button", { name: "Sign out" }).click();
+  await page.getByRole("button", { name: "Logout" }).click();
   await expect(
     page.getByRole("button", { name: "Sign in", exact: true }),
   ).toBeVisible();
@@ -517,6 +517,10 @@ test("PWA remains installable through the browser without in-app prompt", async 
   await expect(page.getByText("Small habits. Big difference.")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+  const logout = page.getByRole("button", { name: "Logout" });
+  await expect(logout).toHaveAttribute("data-tooltip", "Logout");
+  await logout.hover();
+  await expect.poll(() => logout.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("1");
   const manifest = await (await page.request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({name: "Budget Gremlin", display: "standalone", scope: "/", id: "/"});
 });

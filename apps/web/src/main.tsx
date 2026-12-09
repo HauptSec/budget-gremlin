@@ -219,8 +219,9 @@ function App() {
             </small>
           </div>
           <button
-            className="icon-btn"
-            aria-label="Sign out"
+            aria-label="Logout"
+            data-tooltip="Logout"
+            className="icon-btn logout-button"
             onClick={async () => {
               await api("/auth/logout", {});
               setCsrf("");
