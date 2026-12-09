@@ -156,6 +156,47 @@ test("refunds, transfers, pending and split drill-down sum exactly", () => {
     4000,
   );
 });
+test("reports exclude linked and clear mobile transfers while respecting manual overrides", () => {
+  const rows = [
+    tx("salary", 100000, "income"),
+    tx("purchase", -10000),
+    tx("linked-out", -25000, "food", { transfer_id: "pair" }),
+    tx("linked-in", 25000, "income", {
+      transfer_id: "pair",
+      account_id: "savings",
+    }),
+    tx("mobile-in", 30000, "income", {
+      merchant: "Mobile Banking Transfer Deposit 1234",
+    }),
+    tx("mobile-out", -30000, "food", {
+      merchant: "Mobile Banking Transfer Withdrawal 1234",
+    }),
+    tx("manual-expense", -5000, "food", {
+      merchant: "Mobile Banking Transfer Withdrawal 5678",
+      locked: true,
+    }),
+    tx("real-payment", -63000, "food", {
+      merchant: "Real Time Payment To Owner",
+    }),
+    tx("other-transfer-word", -1000, "food", {
+      merchant: "Transfer service charge",
+    }),
+  ];
+  const f = { start: "2026-09-01", end: "2026-09-30" };
+  const result = report(rows, categories, f);
+  assert.equal(result.income, 100000);
+  assert.equal(result.spending, 79000);
+  assert.equal(result.rows.length, 5);
+  assert.equal(
+    report(rows, categories, { ...f, account: "savings" }).income,
+    0,
+  );
+  assert.equal(
+    report(rows, categories, { ...f, category: "food" }).spending,
+    79000,
+  );
+  assert.equal(result.byCategory.find((x) => x.key === "food")?.amount, 79000);
+});
 test("budget golden example and signed rollover", () => {
   const plan: Budget = {
     month: "2026-09",

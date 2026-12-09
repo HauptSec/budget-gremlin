@@ -187,6 +187,17 @@ export function allocationRows(
     .filter(
       (t) =>
         !t.removed &&
+        // Linked legs and unmistakable US Bank mobile transfers move money,
+        // even when an import initially assigns Income or Uncategorized.
+        // A manual lock takes precedence over description-based detection.
+        !t.transfer_id &&
+        (t.locked ||
+          (!/^Mobile Banking Transfer (?:Deposit|Withdrawal)\b/i.test(
+            t.raw_description || "",
+          ) &&
+            !/^Mobile Banking Transfer (?:Deposit|Withdrawal)\b/i.test(
+              t.merchant,
+            ))) &&
         t.status === "posted" &&
         t.date >= f.start &&
         t.date <= f.end &&
