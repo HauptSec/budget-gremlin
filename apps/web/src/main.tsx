@@ -102,6 +102,11 @@ function useData<T = any>(path: string) {
 }
 function App() {
   const session = useData("/auth/me");
+  const householdMeta = useQuery({
+    queryKey: ["/meta"],
+    queryFn: () => api("/meta"),
+    enabled: !!session.data,
+  });
   const [page, setPage] = useState(
     location.hash.replace("#", "") || "overview",
   );
@@ -150,6 +155,13 @@ function App() {
       />
     );
   const user = session.data.user;
+  const householdName =
+    String(householdMeta.data?.settings?.name || "").trim() || "Household";
+  const householdInitials = householdName
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => Array.from(word)[0]?.toLocaleUpperCase() || "")
+    .join("");
   const content = { user, notice, go };
   return (
     <div className="app">
@@ -179,11 +191,13 @@ function App() {
           <X />
         </button>
         <div className="workspace">
-          <span className="workspace-avatar">G</span>
-          <div>
-            My household<small>Personal workspace</small>
-          </div>
-          <ChevronRight size={15} />
+          <span
+            className="workspace-avatar"
+            aria-label={`${householdName} initials`}
+          >
+            {householdInitials}
+          </span>
+          <div>{householdName}</div>
         </div>
         <div className="nav-label">YOUR FINANCES</div>
         <nav aria-label="Main navigation">
@@ -210,28 +224,28 @@ function App() {
             {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
             {theme === "light" ? "Dark mode" : "Light mode"}
           </button>
-        <div className="user">
-          <span className="avatar">{user.name[0]}</span>
-          <div>
-            <strong>{user.name}</strong>
-            <small>
-              {user.role === "owner" ? "Household owner" : "Household member"}
-            </small>
+          <div className="user">
+            <span className="avatar">{user.name[0]}</span>
+            <div>
+              <strong>{user.name}</strong>
+              <small>
+                {user.role === "owner" ? "Household owner" : "Household member"}
+              </small>
+            </div>
+            <button
+              aria-label="Logout"
+              data-tooltip="Logout"
+              className="icon-btn logout-button"
+              onClick={async () => {
+                await api("/auth/logout", {});
+                setCsrf("");
+                qc.clear();
+                location.reload();
+              }}
+            >
+              <LogOut size={17} />
+            </button>
           </div>
-          <button
-            aria-label="Logout"
-            data-tooltip="Logout"
-            className="icon-btn logout-button"
-            onClick={async () => {
-              await api("/auth/logout", {});
-              setCsrf("");
-              qc.clear();
-              location.reload();
-            }}
-          >
-            <LogOut size={17} />
-          </button>
-        </div>
         </div>
       </aside>
       <div className="main-wrap">

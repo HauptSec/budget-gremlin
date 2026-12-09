@@ -198,6 +198,16 @@ test("rule editor, settings and keyboard dialog behavior", async ({ page }) => {
   await page.getByLabel("Household name").fill("Browser household");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page.getByRole("status")).toContainText("Changes saved");
+  await expect(page.locator(".workspace")).toContainText("Browser household");
+  await expect(page.locator(".workspace")).not.toContainText(
+    "Personal workspace",
+  );
+  await expect(page.locator(".workspace svg")).toHaveCount(0);
+  await expect(page.locator(".workspace-avatar")).toHaveText("BH");
+  await expect(page.locator(".workspace-avatar")).toHaveAttribute(
+    "aria-label",
+    "Browser household initials",
+  );
 });
 test("360px layouts and vector app icons", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -511,23 +521,44 @@ test("archived accounts are hidden by default and can be shown", async ({
   ).toBeVisible();
 });
 
-test("PWA remains installable through the browser without in-app prompt", async ({ page }) => {
+test("PWA remains installable through the browser without in-app prompt", async ({
+  page,
+}) => {
   await login(page);
   await expect(page.locator(".topbar")).toHaveCount(0);
   await expect(page.getByText("Small habits. Big difference.")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Toggle color theme" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(
+    0,
+  );
+  await expect(
+    page.getByRole("button", { name: "Toggle color theme" }),
+  ).toBeVisible();
   const logout = page.getByRole("button", { name: "Logout" });
   await expect(logout).toHaveAttribute("data-tooltip", "Logout");
   await logout.hover();
-  await expect.poll(() => logout.evaluate((el) => getComputedStyle(el, "::after").opacity)).toBe("1");
-  const manifest = await (await page.request.get("/manifest.webmanifest")).json();
-  expect(manifest).toMatchObject({name: "Budget Gremlin", display: "standalone", scope: "/", id: "/"});
+  await expect
+    .poll(() =>
+      logout.evaluate((el) => getComputedStyle(el, "::after").opacity),
+    )
+    .toBe("1");
+  const manifest = await (
+    await page.request.get("/manifest.webmanifest")
+  ).json();
+  expect(manifest).toMatchObject({
+    name: "Budget Gremlin",
+    display: "standalone",
+    scope: "/",
+    id: "/",
+  });
 });
 
-test("bills and income list filters and sorts without the top-right privacy badge", async ({ page }) => {
+test("bills and income list filters and sorts without the top-right privacy badge", async ({
+  page,
+}) => {
   await login(page);
-  await expect(page.getByText("Private & self-hosted", { exact: true })).toHaveCount(0);
+  await expect(
+    page.getByText("Private & self-hosted", { exact: true }),
+  ).toHaveCount(0);
   const auth = await (await page.request.get("/api/v1/auth/me")).json();
   const meta = await (await page.request.get("/api/v1/meta")).json();
   const after = (days: number) => {
@@ -535,16 +566,47 @@ test("bills and income list filters and sorts without the top-right privacy badg
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
   };
-  const base = { revision: 0, estimated: false, account_id: null, merchant: "", frequency: "once", end_date: null, days: [], active: true, auto_match: false };
+  const base = {
+    revision: 0,
+    estimated: false,
+    account_id: null,
+    merchant: "",
+    frequency: "once",
+    end_date: null,
+    days: [],
+    active: true,
+    auto_match: false,
+  };
   for (const row of [
-    { id: "filter-income", name: "A paycheck fixture", kind: "income", category_id: "income", amount: 90000, start_date: after(2) },
-    { id: "filter-bill", name: "Z rent fixture", kind: "bill", category_id: "housing", amount: 100000, start_date: after(1) },
+    {
+      id: "filter-income",
+      name: "A paycheck fixture",
+      kind: "income",
+      category_id: "income",
+      amount: 90000,
+      start_date: after(2),
+    },
+    {
+      id: "filter-bill",
+      name: "Z rent fixture",
+      kind: "bill",
+      category_id: "housing",
+      amount: 100000,
+      start_date: after(1),
+    },
   ]) {
-    const response = await page.request.post("/api/v1/recurring", { headers: { "X-CSRF-Token": auth.csrf }, data: { ...base, ...row } });
+    const response = await page.request.post("/api/v1/recurring", {
+      headers: { "X-CSRF-Token": auth.csrf },
+      data: { ...base, ...row },
+    });
     expect(response.ok()).toBeTruthy();
   }
-  await page.getByRole("button", { name: "Bills & Income", exact: true }).click();
-  const names = page.locator(".recurring-row h3").filter({ hasText: /^(A paycheck fixture|Z rent fixture)/ });
+  await page
+    .getByRole("button", { name: "Bills & Income", exact: true })
+    .click();
+  const names = page
+    .locator(".recurring-row h3")
+    .filter({ hasText: /^(A paycheck fixture|Z rent fixture)/ });
   await expect(names).toHaveText([/^A paycheck fixture/, /^Z rent fixture/]);
   await page.getByLabel("Show items").selectOption("bill");
   await expect(names).toHaveText([/^Z rent fixture/]);

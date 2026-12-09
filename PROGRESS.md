@@ -103,3 +103,5 @@ Added item-type and sort controls (name by default, next due, amount and categor
 Removed the desktop top bar, its breadcrumbs, install button and user initial. The color-theme control now sits at the bottom of the left navigation above the signed-in user. The sidebar promotion and its icon are removed. Mobile retains a compact menu button; browser-native PWA installation remains available. Verified lint/type/build, 46 API/domain tests, and 14 browser tests including both themes, accessibility and 360px layouts.
 
 The bottom-left Logout icon now shows its name on hover and keyboard focus.
+
+The sidebar workspace tile now shows the live household name from Settings and its initials, without a subtitle or chevron.
