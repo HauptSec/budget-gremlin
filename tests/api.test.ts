@@ -15,10 +15,10 @@ import {
 } from "../apps/api/sync.ts";
 import { none } from "../packages/ai/index.ts";
 process.env.ENCRYPTION_KEY = "11".repeat(32);
-async function fixture() {
+async function fixture(options = {}) {
   const store = new Store(":memory:");
   await seed(store, "test-password-123");
-  const app = await createServer(store, { serveStatic: false });
+  const app = await createServer(store, { serveStatic: false, ...options });
   await app.ready();
   const login = await app.inject({
     method: "POST",
@@ -793,6 +793,51 @@ test("money-flow filters distinguish income, refunds, deposits and transfers bef
       (await f.call("GET", "/transactions?flow=invalid")).statusCode,
       400,
     );
+  } finally {
+    await f.close();
+  }
+});
+
+test("explicit hostname and IP origins allow authenticated edits while rejecting lookalikes and missing CSRF", async () => {
+  const f = await fixture({
+    origin: "https://budget.home.arpa",
+    additionalOrigins: ["https://192.0.2.10"],
+  });
+  try {
+    const login = await f.app.inject({
+      method: "POST",
+      url: "/api/v1/auth/login",
+      headers: { origin: "https://budget.home.arpa" },
+      payload: {
+        email: "demo@budgetgremlin.local",
+        password: "test-password-123",
+      },
+    });
+    assert.equal(login.statusCode, 200);
+    const cookie = String(login.headers["set-cookie"]).split(";")[0];
+    const csrf = login.json().csrf;
+    for (const [origin, code] of [
+      ["https://budget.home.arpa", 200],
+      ["https://192.0.2.10", 200],
+      ["https://budget.home.arpa.evil.invalid", 403],
+      ["http://budget.home.arpa", 403],
+      ["https://192.0.2.11", 403],
+    ] as const) {
+      const result = await f.app.inject({
+        method: "POST",
+        url: "/api/v1/transactions/bulk",
+        headers: { cookie, origin, "x-csrf-token": csrf },
+        payload: { ids: [f.store.txs()[0].id], reviewed: true },
+      });
+      assert.equal(result.statusCode, code, result.body);
+    }
+    const missing = await f.app.inject({
+      method: "POST",
+      url: "/api/v1/transactions/bulk",
+      headers: { cookie, origin: "https://192.0.2.10" },
+      payload: { ids: [f.store.txs()[0].id], reviewed: true },
+    });
+    assert.equal(missing.statusCode, 403);
   } finally {
     await f.close();
   }

@@ -64,3 +64,9 @@ docker compose exec -T app npm run backup
 ```
 
 Backups live in the persistent backup volume and require the original encryption key. Copy them off the host periodically; a backup on the same disk does not protect against disk loss. See [recovery instructions](../README.md) for restore steps. Do not use `docker compose down -v` or remove data volumes during normal deployment.
+
+## Optional local hostname alongside the IP
+
+Set `LOCAL_HOSTNAME` to your private DNS name, `APP_ORIGIN` to its exact HTTPS origin, and `APP_ADDITIONAL_ORIGINS` to the HTTPS LAN-IP origin. Additional origins are comma-separated exact origins, without paths or trailing slashes. Caddy serves both addresses with certificates from its persistent private CA; neither address redirects to the other. Origin checks and CSRF protection remain enabled.
+
+Add an A record on your LAN DNS server (or a hosts-file entry on each client) pointing the hostname to `LAN_IP`. DNS configuration and trust of the exported Caddy root certificate are needed on each device. On macOS, an administrator can import the public root into the System keychain as a trusted root. Keep the private CA keys inside Caddy's volume. Recreate the Compose services after changing environment settings.

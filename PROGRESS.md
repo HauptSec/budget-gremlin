@@ -81,3 +81,7 @@ Docker Compose now includes private HTTPS by default. The optional two-minute us
 ## Recurring-plan deletion and concise summaries
 
 Added a confirmed Delete action with revision protection, atomic override cleanup, and auditing. Deletion preserves ledger transactions and saved budget allocations. List summaries omit the start date; the edit dialog retains it. Verification: 42 API/domain tests, lint, type checks, build, and 11 browser scenarios (deletion scenario rerun after correcting its accessible-label selector).
+
+## Local hostname and HTTPS aliases
+
+Caddy can serve an optional private hostname alongside the LAN IP using its persistent private CA. The API accepts an explicit list of exact additional origins while retaining CSRF checks and rejecting lookalike origins. Deployment documentation covers client DNS and certificate trust. Verification: 43 API/domain tests, lint, type checks, build, six deployment checks, and Caddy configuration validation with and without a hostname.

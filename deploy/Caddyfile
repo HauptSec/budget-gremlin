@@ -2,7 +2,7 @@
     default_sni {$LAN_IP}
 }
 
-{$LAN_IP} {
+{$LAN_IP} {$LOCAL_HOSTNAME} {
     tls internal
     reverse_proxy app:3001
 }

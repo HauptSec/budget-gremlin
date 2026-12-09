@@ -93,12 +93,24 @@ export async function createServer(
   store: Store,
   {
     origin = process.env.APP_ORIGIN || "http://localhost:5173",
+    additionalOrigins = (process.env.APP_ADDITIONAL_ORIGINS || "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
     secure = process.env.SECURE_COOKIES === "true",
     serveStatic = true,
     rateLimitMax = 300,
     loginRateLimitMax = 10,
   } = {},
 ) {
+  const allowedOrigins = new Set([origin, ...additionalOrigins]);
+  for (const value of allowedOrigins) {
+    const url = new URL(value);
+    if (!["http:", "https:"].includes(url.protocol) || url.origin !== value)
+      throw new Error(
+        "Application origins must be exact HTTP(S) origins without paths",
+      );
+  }
   migrateSchedules(store);
   const app = Fastify({
     logger: false,
@@ -132,7 +144,7 @@ export async function createServer(
     if (!req.url.startsWith("/api/")) return;
     reply.header("Cache-Control", "private, no-store");
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
-      if (req.headers.origin && req.headers.origin !== origin)
+      if (req.headers.origin && !allowedOrigins.has(req.headers.origin))
         throw Object.assign(new Error("Origin not allowed"), {
           statusCode: 403,
         });

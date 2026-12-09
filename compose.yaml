@@ -7,6 +7,7 @@ services:
       - "127.0.0.1:3001:3001"
     environment:
       APP_ORIGIN: ${APP_ORIGIN:?Set your private HTTPS origin}
+      APP_ADDITIONAL_ORIGINS: ${APP_ADDITIONAL_ORIGINS:-}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?Set a 64-character hex encryption key}
       SECURE_COOKIES: "true"
     volumes:
@@ -27,6 +28,7 @@ services:
       - "${LAN_IP:?Set LAN_IP}:443:443"
     environment:
       LAN_IP: ${LAN_IP:?Set LAN_IP}
+      LOCAL_HOSTNAME: ${LOCAL_HOSTNAME:-}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - gremlin-caddy-data:/data
