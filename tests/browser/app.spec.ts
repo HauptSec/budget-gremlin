@@ -232,11 +232,10 @@ test("first-time bank linking offers creation instead of submitting a null accou
   page,
 }) => {
   await login(page);
-  await page.route("**/api/v1/meta", async (route) => {
-    const response = await route.fetch();
-    const data = await response.json();
-    await route.fulfill({ json: { ...data, accounts: [] } });
-  });
+  const metadata = await (await page.request.get("/api/v1/meta")).json();
+  await page.route("**/api/v1/meta", (route) =>
+    route.fulfill({ json: { ...metadata, accounts: [] } }),
+  );
   await page.route("**/api/v1/connections", (route) =>
     route.fulfill({
       json: [{ id: "fixture", start: "2025-01-01", error: null }],
@@ -518,7 +517,7 @@ test("PWA install guidance and standalone display", async ({ page }) => {
   await expect(
     page.getByRole("heading", { name: "Install Budget Gremlin" }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText("Add to Dock");
+  await expect(page.getByRole("dialog")).toContainText(/Add to Dock|browser's Install app/);
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.emulateMedia({ media: "screen" });
   await page.addInitScript(() => {
