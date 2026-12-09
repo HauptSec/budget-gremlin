@@ -198,16 +198,8 @@ test("rule editor, settings and keyboard dialog behavior", async ({ page }) => {
   await page.getByLabel("Household name").fill("Browser household");
   await page.getByRole("button", { name: "Save preferences" }).click();
   await expect(page.getByRole("status")).toContainText("Changes saved");
-  await expect(page.locator(".workspace")).toContainText("Browser household");
-  await expect(page.locator(".workspace")).not.toContainText(
-    "Personal workspace",
-  );
-  await expect(page.locator(".workspace svg")).toHaveCount(0);
-  await expect(page.locator(".workspace-avatar")).toHaveText("BH");
-  await expect(page.locator(".workspace-avatar")).toHaveAttribute(
-    "aria-label",
-    "Browser household initials",
-  );
+  await expect(page.locator(".sidebar .workspace")).toHaveCount(0);
+  await expect(page.locator(".sidebar .workspace-avatar")).toHaveCount(0);
 });
 test("360px layouts and vector app icons", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });

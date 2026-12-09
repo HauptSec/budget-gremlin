@@ -191,34 +191,12 @@ a:focus-visible {
   color: var(--muted);
   font-weight: 600;
 }
-.workspace {
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 11px 9px;
-  margin: 33px 0 29px;
-  font-size: 12px;
-  font-weight: 550;
-}
-.workspace-avatar {
-  width: 30px;
-  height: 30px;
-  background: #e8eddf;
-  color: #456143;
-  display: grid;
-  place-items: center;
-  border-radius: 6px;
-  font-family: Georgia, serif;
-  font-size: 19px;
-}
 .nav-label {
   font-size: 9px;
   font-weight: 650;
   letter-spacing: 1.3px;
   color: #64735f;
-  margin: 0 12px 12px;
+  margin: 34px 12px 12px;
 }
 .sidebar nav {
   display: grid;

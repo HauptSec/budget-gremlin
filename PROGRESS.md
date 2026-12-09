@@ -107,3 +107,7 @@ The bottom-left Logout icon now shows its name on hover and keyboard focus.
 The sidebar workspace tile now shows the live household name from Settings and its initials, without a subtitle or chevron.
 
 Removed the repeated site footer and its decorative leaf icon across app pages; mobile shell and desktop layout verified.
+
+## Sidebar cleanup
+
+Removed the household name and initials card from the left navigation. Household settings remain available under Settings; desktop and mobile navigation preserve their existing controls.

@@ -102,11 +102,6 @@ function useData<T = any>(path: string) {
 }
 function App() {
   const session = useData("/auth/me");
-  const householdMeta = useQuery({
-    queryKey: ["/meta"],
-    queryFn: () => api("/meta"),
-    enabled: !!session.data,
-  });
   const [page, setPage] = useState(
     location.hash.replace("#", "") || "overview",
   );
@@ -155,13 +150,6 @@ function App() {
       />
     );
   const user = session.data.user;
-  const householdName =
-    String(householdMeta.data?.settings?.name || "").trim() || "Household";
-  const householdInitials = householdName
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((word) => Array.from(word)[0]?.toLocaleUpperCase() || "")
-    .join("");
   const content = { user, notice, go };
   return (
     <div className="app">
@@ -190,15 +178,6 @@ function App() {
         >
           <X />
         </button>
-        <div className="workspace">
-          <span
-            className="workspace-avatar"
-            aria-label={`${householdName} initials`}
-          >
-            {householdInitials}
-          </span>
-          <div>{householdName}</div>
-        </div>
         <div className="nav-label">YOUR FINANCES</div>
         <nav aria-label="Main navigation">
           {nav.map(([id, label, Icon]) => (
