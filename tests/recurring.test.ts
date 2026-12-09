@@ -28,6 +28,7 @@ import {
   syncRecurringPlan,
 } from "../apps/api/recurring.ts";
 import { shiftMonth } from "../packages/domain/index.ts";
+import { scheduleDisplayName } from "../apps/web/src/recurringList.ts";
 import type { Transaction } from "../packages/shared/schema.ts";
 
 function schedule(overrides: Partial<Schedule> = {}): Schedule {
@@ -600,4 +601,16 @@ test("recent recurring activity shows only confirmed matches in rolling three mo
   } finally {
     s.close();
   }
+});
+
+test("recurring owners are optional, validated, and do not duplicate imported name suffixes", () => {
+ const base = schedule({ name: "ChatGPT (Alex)" });
+ assert.equal(base.owner, null);
+ assert.equal(scheduleDisplayName(base), "ChatGPT (Alex)");
+ const assigned = schedule({ name: "ChatGPT (Alex)", owner: "Alex" });
+ assert.equal(scheduleDisplayName(assigned), "ChatGPT (Alex)");
+ assert.equal(scheduleDisplayName(schedule({ name: "ChatGPT (Alex)", owner: "Laura" })), "ChatGPT (Laura)");
+ assert.equal(scheduleDisplayName(schedule({ name: "Rent", owner: "Laura" })), "Rent (Laura)");
+ assert.equal(scheduleDisplayName(schedule({ name: "Rent", owner: null })), "Rent");
+ assert.equal(scheduleSchema.safeParse({ ...base, owner: "Unknown" }).success, false);
 });

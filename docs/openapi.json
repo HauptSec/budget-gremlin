@@ -2223,6 +2223,21 @@
                     "minLength": 1,
                     "maxLength": 100
                   },
+                  "owner": {
+                    "default": null,
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "Alex",
+                          "Laura"
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
                   "kind": {
                     "type": "string",
                     "enum": [
@@ -2316,6 +2331,7 @@
                   "id",
                   "revision",
                   "name",
+                  "owner",
                   "kind",
                   "amount",
                   "estimated",

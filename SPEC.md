@@ -392,3 +392,7 @@ A refreshed bank transfer with a new provider ID is aliased only when a single m
 ### Recurring recent activity
 
 - Show confirmed matched transaction activity per Bills & Income plan for the rolling previous three calendar months through the household's current day. Include manual and unambiguous automatic calendar matches (including accepted merchant aliases), label their source and pending status, sort newest first, avoid duplicates across month boundaries, and do not infer associations from merchant name alone.
+
+### Recurring item owner
+
+- Allow an optional owner label (Alex or Laura) on each Bills & Income item. Show it in parentheses on the main list and avoid duplicating an existing name suffix. Keep owner independent of account matching, authentication, calendar scheduling, and budget calculations. Capitalize user-facing item-type dropdown labels while retaining stored API enum values.

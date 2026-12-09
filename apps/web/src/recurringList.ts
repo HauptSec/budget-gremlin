@@ -92,3 +92,9 @@ export function recurringList(
       return primary || text(a.name, b.name) || text(a.id, b.id);
     });
 }
+
+/** Show the selected owner once, including names imported with an owner suffix. */
+export function scheduleDisplayName(schedule: Pick<Schedule, "name" | "owner">): string {
+  if (!schedule.owner) return schedule.name;
+  return `${schedule.name.replace(/\s+\((Alex|Laura)\)$/i, "")} (${schedule.owner})`;
+}

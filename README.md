@@ -193,3 +193,5 @@ If SimpleFIN discovers the same joint checking account twice, link the second pr
 Recurring suggestions can be linked to a compatible active Bills & Income plan. Linking stores the detected merchant as an additional matching name for that plan and hides the suggestion. It does not change the plan's amount, due date, frequency, category, or budget; automatic payment matches still require a unique exact-amount transaction near the due date. Deleting the plan removes its linked suggestion names.
 
 Each Bills & Income item has **Recent activity**, showing only confirmed automatic or manually linked payments from the rolling past three months. Dates follow the household time zone. Unmatched merchant lookalikes are omitted; use Calendar to review or link them.
+
+Bills & Income plans now have an optional Owner dropdown (Alex or Laura). The list shows the owner in parentheses after the item name, and existing names already ending in an owner suffix show it only once. Clearing Owner leaves the name as entered. Owner is a display label; it does not change matching, permissions, bank accounts, or budgets.

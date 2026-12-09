@@ -375,8 +375,14 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
     },
   });
   expect(created.ok()).toBeTruthy();
-  await page.getByRole("button", { name: "Recent activity Calendar fixture utility" }).click();
-  await expect(page.getByRole("heading", { name: "Recent activity · Calendar fixture utility" })).toBeVisible();
+  await page
+    .getByRole("button", { name: "Recent activity Calendar fixture utility" })
+    .click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Recent activity · Calendar fixture utility",
+    }),
+  ).toBeVisible();
   await expect(page.getByRole("dialog")).toContainText("Automatically matched");
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
@@ -632,5 +638,53 @@ test("profile and household member management are visible in settings", async ({
   );
   await expect(
     page.getByText("Sessions expire 60 minutes after sign-in."),
+  ).toBeVisible();
+});
+
+test("recurring owner is optional and displayed once beside the name", async ({
+  page,
+}) => {
+  await login(page);
+  await page
+    .getByRole("button", { name: "Bills & Income", exact: true })
+    .click();
+  await page
+    .getByRole("button", { name: "Add recurring item", exact: true })
+    .click();
+  await expect(
+    page.getByLabel("Recurring item type").locator("option").allTextContents(),
+  ).resolves.toEqual([
+    "Bill",
+    "Subscription",
+    "Income",
+    "Transfer",
+    "Allowance",
+  ]);
+  await page.getByLabel("Recurring item name").fill("Browser test plan (Alex)");
+  await page.getByLabel("Owner (optional)").selectOption("Alex");
+  await page.getByLabel("Amount per occurrence (USD)").fill("10");
+  await page.getByLabel("Recurring category").selectOption("utilities");
+  await page.getByRole("button", { name: "Save recurring plan" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  const row = page
+    .locator(".recurring-row")
+    .filter({
+      has: page.getByRole("heading", {
+        name: "Browser test plan (Alex)",
+        exact: true,
+      }),
+    });
+  await expect(row).toBeVisible();
+  await row
+    .getByRole("button", { name: "Edit Browser test plan (Alex)" })
+    .click();
+  await expect(page.getByLabel("Owner (optional)")).toHaveValue("Alex");
+  await page.getByLabel("Owner (optional)").selectOption("Laura");
+  await page.getByRole("button", { name: "Save recurring plan" }).click();
+  await expect(
+    page.getByRole("heading", {
+      name: "Browser test plan (Laura)",
+      exact: true,
+    }),
   ).toBeVisible();
 });

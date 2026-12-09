@@ -7,6 +7,7 @@ export const scheduleSchema = z
     id,
     revision: z.number().int().nonnegative().default(0),
     name: z.string().trim().min(1).max(100),
+    owner: z.enum(["Alex", "Laura"]).nullable().default(null),
     kind: z.enum(["bill", "subscription", "income", "transfer", "allowance"]),
     amount: z.number().int().min(0).max(100_000_000),
     estimated: z.boolean().default(false),

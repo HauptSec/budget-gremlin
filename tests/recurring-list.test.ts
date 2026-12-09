@@ -9,6 +9,7 @@ const base: Schedule = {
   id: "a",
   revision: 1,
   name: "Zulu",
+  owner: null,
   kind: "bill",
   amount: 2000,
   estimated: false,

@@ -11,7 +11,7 @@ import { api, money, dollars } from "./api";
 import { Alert, Button, Empty, Field, Loading, Modal } from "./ui";
 import { frequencies } from "../../../packages/recurring/options.ts";
 import type { Schedule } from "../../../packages/recurring/index.ts";
-import { recurringList } from "./recurringList";
+import { recurringList, scheduleDisplayName } from "./recurringList";
 
 const labels: Record<string, string> = {
   once: "One time",
@@ -376,7 +376,7 @@ export function RecurringWorkspace({
                   <article key={r.id} className="recurring-row">
                     <div>
                       <h3>
-                        {r.name} {!r.active && <small>Paused</small>}
+                        {scheduleDisplayName(r)} {!r.active && <small>Paused</small>}
                       </h3>
                       <p>{scheduleLabel(r)}</p>
                       <small>
@@ -707,6 +707,7 @@ export function ScheduleEditor({
             id: item.id || crypto.randomUUID(),
             revision: item.revision || 0,
             name: String(f.get("name")),
+            owner: (String(f.get("owner")) || null) as Schedule["owner"],
             kind,
             amount: Math.round(Number(f.get("amount")) * 100),
             estimated: f.get("estimated") === "on",
@@ -734,6 +735,13 @@ export function ScheduleEditor({
           />
         </Field>
         <div className="form-grid">
+          <Field label="Owner (optional)">
+            <select name="owner" aria-label="Owner (optional)" defaultValue={item.owner || ""}>
+              <option value="">No owner</option>
+              <option value="Alex">Alex</option>
+              <option value="Laura">Laura</option>
+            </select>
+          </Field>
           <Field label="Recurring item type">
             <select
               aria-label="Recurring item type"
@@ -743,7 +751,7 @@ export function ScheduleEditor({
               {["bill", "subscription", "income", "transfer", "allowance"].map(
                 (k) => (
                   <option key={k} value={k}>
-                    {k}
+                    {k[0].toUpperCase() + k.slice(1)}
                   </option>
                 ),
               )}
