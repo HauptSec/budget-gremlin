@@ -16,6 +16,7 @@ import {
 import {
   calendar,
   dismissSuggestion,
+  linkSuggestion,
   deleteSchedule,
   householdToday,
   migrateSchedules,
@@ -506,6 +507,52 @@ test("deleting recurring schedules removes overrides but preserves transactions 
         .get()!.n,
       1,
     );
+  } finally {
+    s.close();
+  }
+});
+
+test("linking a suggestion adds a safe merchant alias without changing the plan or budget", () => {
+  const s = fixture();
+  try {
+    const today = householdToday(s);
+    const plan = saveSchedule(
+      s,
+      "owner",
+      schedule({
+        id: "existing",
+        name: "Utility plan",
+        merchant: "Other utility",
+        frequency: "weekly",
+        days: [],
+        start_date: addDays(today, -28),
+        amount: 4200,
+      }),
+    );
+    for (let n = 0; n < 4; n++)
+      tx(s, "linked-" + n, addDays(today, -n * 7), -4200, "Utility debit");
+    const suggestion = recurringSuggestions(s)[0];
+    assert.ok(suggestion);
+    const budgetBefore = s.get("budgets", today.slice(0, 7));
+    assert.throws(
+      () =>
+        linkSuggestion(s, "owner", suggestion.id, plan.id, plan.revision + 1),
+      /changed/,
+    );
+    linkSuggestion(s, "owner", suggestion.id, plan.id, plan.revision);
+    assert.equal(recurringSuggestions(s).length, 0);
+    assert.deepEqual(s.get("recurring", plan.id), plan);
+    assert.deepEqual(s.get("budgets", today.slice(0, 7)), budgetBefore);
+    assert.ok(
+      calendar(s, today.slice(0, 7)).items.some(
+        (o: any) =>
+          o.schedule_id === plan.id &&
+          o.transaction?.merchant === "Utility debit",
+      ),
+    );
+    deleteSchedule(s, "owner", plan.id, plan.revision);
+    assert.equal(s.all("recurring_suggestion_links").length, 0);
+    assert.equal(recurringSuggestions(s).length, 1);
   } finally {
     s.close();
   }

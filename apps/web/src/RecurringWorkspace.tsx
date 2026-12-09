@@ -57,6 +57,8 @@ export function RecurringWorkspace({
   const cal = useData("/calendar/" + month),
     client = useQueryClient();
   const [editing, setEditing] = useState<Partial<Schedule> | null>(null),
+    [linking, setLinking] = useState<any>(null),
+    [linkTarget, setLinkTarget] = useState(""),
     [deleting, setDeleting] = useState<Schedule | null>(null),
     [occurrence, setOccurrence] = useState<any>(null),
     [error, setError] = useState(""),
@@ -467,6 +469,17 @@ export function RecurringWorkspace({
                         <span className="sr-only"> {r.name}</span>
                       </Button>
                       <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setError("");
+                          setLinkTarget("");
+                          setLinking(r);
+                        }}
+                      >
+                        Link to existing{" "}
+                        <span className="sr-only">{r.name}</span>
+                      </Button>
+                      <Button
                         variant="ghost"
                         disabled={busy}
                         onClick={() =>
@@ -504,6 +517,74 @@ export function RecurringWorkspace({
             )}
           </section>
         </>
+      )}
+      {linking && (
+        <Modal
+          title="Link suggestion to a plan"
+          description={`Connect ${linking.name} to an existing Bills & Income entry.`}
+          onClose={() => {
+            if (!busy) setLinking(null);
+          }}
+        >
+          <p>
+            This adds the suggestion’s merchant as a matching name for the
+            selected plan and hides the suggestion. It does not change its
+            amount, due date, frequency, category, or budget. Automatic payment
+            matching still requires the exact amount and a unique transaction
+            near the due date.
+          </p>
+          <Field label="Existing plan">
+            <select
+              value={linkTarget}
+              onChange={(e) => setLinkTarget(e.target.value)}
+            >
+              <option value="">Choose a plan</option>
+              {recurring.data
+                .filter(
+                  (r: Schedule) =>
+                    r.active &&
+                    r.kind !== "transfer" &&
+                    r.kind !== "allowance" &&
+                    (r.kind === "income") === (linking.kind === "income") &&
+                    (r.account_id === null ||
+                      r.account_id === linking.account_id),
+                )
+                .map((r: Schedule) => (
+                  <option key={r.id} value={r.id}>
+                    {r.name} · {money(r.amount)} · {labels[r.frequency]}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          {error && <Alert>{error}</Alert>}
+          <div className="modal-footer">
+            <Button
+              variant="secondary"
+              disabled={busy}
+              onClick={() => setLinking(null)}
+            >
+              Cancel
+            </Button>
+            <Button
+              disabled={busy || !linkTarget}
+              onClick={async () => {
+                const target = recurring.data.find(
+                  (r: Schedule) => r.id === linkTarget,
+                );
+                if (
+                  target &&
+                  (await action(`/recurring/suggestions/${linking.id}/link`, {
+                    schedule_id: target.id,
+                    revision: target.revision,
+                  }))
+                )
+                  setLinking(null);
+              }}
+            >
+              Link suggestion
+            </Button>
+          </div>
+        </Modal>
       )}
       {deleting && (
         <Modal

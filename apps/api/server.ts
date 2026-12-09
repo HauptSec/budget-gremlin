@@ -7,6 +7,7 @@ import {
   saveException,
   recurringSuggestions,
   dismissSuggestion,
+  linkSuggestion,
   syncRecurringPlan,
   recurringPlan,
   monthItems,
@@ -1697,6 +1698,26 @@ export async function createServer(
     "/api/v1/recurring/suggestions",
     "Detect recurring patterns without AI",
     async () => recurringSuggestions(store),
+  );
+  route(
+    "POST",
+    "/api/v1/recurring/suggestions/:id/link",
+    "Link a detected pattern to an existing recurring plan",
+    async (req) => {
+      const body = z
+        .object({
+          schedule_id: z.string().min(1),
+          revision: z.number().int().positive(),
+        })
+        .parse(req.body);
+      return linkSuggestion(
+        store,
+        req.user.id,
+        (req.params as { id: string }).id,
+        body.schedule_id,
+        body.revision,
+      );
+    },
   );
   route(
     "POST",

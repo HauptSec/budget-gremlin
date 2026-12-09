@@ -378,3 +378,7 @@ The scheduled-items list defaults to case-insensitive alphabetical order, filter
 ### Duplicate joint-account feeds
 
 Allow an explicitly confirmed second SimpleFIN view of the same checking account to map to one local account only when both discovered names end with the same four account digits. Keep the primary balance. Auto-alias only unique exact posted transactions across different linked feed keys, preserving canonical transaction edits. Quarantine ambiguity, pending changes and CSV overlaps for review.
+
+### Linking recurring suggestions
+
+- A suggestion may be explicitly linked to a compatible active recurring plan as an additional account-scoped merchant matching name. Linking hides that suggestion without creating another schedule or modifying plan/budget amounts and dates. Reject stale plan revisions or missing suggestions. Remove links when a plan is deleted.

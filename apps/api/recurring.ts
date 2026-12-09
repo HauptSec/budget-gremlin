@@ -145,6 +145,10 @@ export function deleteSchedule(
         "recurring_exceptions",
         occurrenceId(e.schedule_id, e.scheduled_date),
       );
+    for (const link of s
+      .all<{ id: string; schedule_id: string }>("recurring_suggestion_links")
+      .filter((x) => x.schedule_id === id))
+      s.delete("recurring_suggestion_links", link.id);
     s.delete("recurring", id);
     s.audit(actor, "delete-recurring-schedule", id, {
       schedule: old,
@@ -217,7 +221,13 @@ export function calendar(s: Store, m: string) {
     end = endOfMonth(m),
     today = householdToday(s),
     rows = schedules(s),
-    overrides = exceptions(s);
+    overrides = exceptions(s),
+    suggestionLinks = s.all<{
+      id: string;
+      schedule_id: string;
+      merchant: string;
+      account_id: string;
+    }>("recurring_suggestion_links");
   // A wider matching window makes neighboring-month matches mutually exclusive.
   const expanded = occurrences(
     rows,
@@ -238,12 +248,18 @@ export function calendar(s: Store, m: string) {
     txUse = new Map<string, number>();
   for (const o of expanded) {
     const r = rows.find((r) => r.id === o.schedule_id)!,
-      e = overrideMap.get(o.id);
+      e = overrideMap.get(o.id),
+      aliases = new Set([
+        merchantKey(r.merchant || r.name),
+        ...suggestionLinks
+          .filter((link) => link.schedule_id === r.id)
+          .map((link) => merchantKey(link.merchant)),
+      ]);
     if (
       o.skipped ||
       o.kind === "allowance" ||
       !r.auto_match ||
-      !merchantKey(r.merchant || r.name) ||
+      ![...aliases].some(Boolean) ||
       (e && e.match_mode !== "auto")
     )
       continue;
@@ -251,7 +267,13 @@ export function calendar(s: Store, m: string) {
       (t) =>
         !reserved.has(t.id) &&
         eligible(t, o, transferCategories) &&
-        merchantKey(t.merchant) === merchantKey(r.merchant || r.name) &&
+        (merchantKey(t.merchant) === merchantKey(r.merchant || r.name) ||
+          suggestionLinks.some(
+            (link) =>
+              link.schedule_id === r.id &&
+              link.account_id === t.account_id &&
+              merchantKey(link.merchant) === merchantKey(t.merchant),
+          )) &&
         Math.abs(daysBetween(o.date, t.date)) <= 3 &&
         Math.abs(t.amount) === o.amount,
     );
@@ -430,6 +452,9 @@ export function recurringSuggestions(s: Store) {
   const existing = schedules(s),
     dismissed = new Set(
       s.all<{ id: string }>("recurring_dismissed").map((x) => x.id),
+    ),
+    linked = new Set(
+      s.all<{ id: string }>("recurring_suggestion_links").map((x) => x.id),
     );
   const results = [];
   for (const [key, all] of groups) {
@@ -495,7 +520,7 @@ export function recurringSuggestions(s: Store) {
       .update(key + "|" + frequency)
       .digest("hex")
       .slice(0, 24);
-    if (dismissed.has(fingerprint)) continue;
+    if (dismissed.has(fingerprint) || linked.has(fingerprint)) continue;
     const last = rows.at(-1)!;
     results.push({
       id: fingerprint,
@@ -518,4 +543,56 @@ export function recurringSuggestions(s: Store) {
 export function dismissSuggestion(s: Store, actor: string, id: string) {
   s.put("recurring_dismissed", id, { id, at: new Date().toISOString() });
   s.audit(actor, "dismiss-recurring-suggestion", id);
+}
+
+/** Attach a detected merchant pattern to an existing plan without changing its budget. */
+export function linkSuggestion(
+  s: Store,
+  actor: string,
+  suggestionId: string,
+  scheduleId: string,
+  revision: number,
+) {
+  return s.atomic(() => {
+    const suggestion = recurringSuggestions(s).find(
+      (x) => x.id === suggestionId,
+    );
+    if (!suggestion)
+      throw Object.assign(
+        new Error("Suggestion changed; refresh and try again"),
+        { statusCode: 409 },
+      );
+    const plan = schedules(s).find((x) => x.id === scheduleId);
+    if (!plan || !plan.active)
+      throw Object.assign(new Error("Choose an active plan"), {
+        statusCode: 400,
+      });
+    if (plan.revision !== revision)
+      throw Object.assign(new Error("Plan changed; refresh and try again"), {
+        statusCode: 409,
+      });
+    if (
+      (plan.kind === "income") !== (suggestion.kind === "income") ||
+      plan.kind === "transfer" ||
+      plan.kind === "allowance"
+    )
+      throw Object.assign(
+        new Error("Choose a compatible income or bill plan"),
+        { statusCode: 400 },
+      );
+    if (plan.account_id !== null && plan.account_id !== suggestion.account_id)
+      throw Object.assign(new Error("Plan uses a different account"), {
+        statusCode: 400,
+      });
+    const link = {
+      id: suggestion.id,
+      schedule_id: plan.id,
+      merchant: suggestion.merchant,
+      account_id: suggestion.account_id,
+      at: new Date().toISOString(),
+    };
+    s.put("recurring_suggestion_links", link.id, link);
+    s.audit(actor, "link-recurring-suggestion", link.id, undefined, link);
+    return { ok: true };
+  });
 }

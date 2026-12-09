@@ -189,3 +189,5 @@ The owner can create a one-time invitation from Settings → Household. The invi
 ### Joint account shown in multiple bank feeds
 
 If SimpleFIN discovers the same joint checking account twice, link the second provider view to the existing local account using **Same joint account**, then confirm the matching account suffix. The primary feed remains the source of its displayed balance. Unique exact posted transactions from the two explicitly linked feeds share one ledger transaction; description/date/amount ambiguities remain in duplicate review. Existing categories, notes and manual edits are retained. Do not link distinct accounts together.
+
+Recurring suggestions can be linked to a compatible active Bills & Income plan. Linking stores the detected merchant as an additional matching name for that plan and hides the suggestion. It does not change the plan's amount, due date, frequency, category, or budget; automatic payment matches still require a unique exact-amount transaction near the due date. Deleting the plan removes its linked suggestion names.

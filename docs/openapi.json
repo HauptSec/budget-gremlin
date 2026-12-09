@@ -2523,6 +2523,29 @@
         }
       }
     },
+    "/api/v1/recurring/suggestions/{id}/link": {
+      "post": {
+        "summary": "Link a detected pattern to an existing recurring plan",
+        "tags": [
+          "recurring"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "in": "path",
+            "name": "id",
+            "required": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Default Response"
+          }
+        }
+      }
+    },
     "/api/v1/recurring/suggestions/{id}/dismiss": {
       "post": {
         "summary": "Dismiss a recurring suggestion",
