@@ -842,3 +842,65 @@ test("explicit hostname and IP origins allow authenticated edits while rejecting
     await f.close();
   }
 });
+
+test("60-minute sessions expire and profile/member changes enforce ownership", async () => {
+  const f = await fixture();
+  try {
+    const me = await f.call("GET", "/auth/me");
+    assert.equal(me.statusCode, 200);
+    const profile = await f.call("PATCH", "/auth/profile", {
+      name: "Updated Owner",
+      email: "updated@example.test",
+      current: "test-password-123",
+    });
+    assert.equal(profile.statusCode, 200, profile.body);
+    assert.equal(
+      (await f.call("GET", "/auth/me")).json().user.email,
+      "updated@example.test",
+    );
+    assert.equal(
+      (
+        await f.call("PATCH", "/auth/profile", {
+          name: "Bad",
+          email: "bad@example.test",
+          current: "wrong",
+        })
+      ).statusCode,
+      403,
+    );
+    f.store.db
+      .prepare("INSERT INTO users VALUES(?,?,?,?,?,0)")
+      .run(
+        "member",
+        "member@example.test",
+        "Member",
+        "member",
+        await hashPassword("member-password-123"),
+      );
+    const edit = await f.call("PATCH", "/users/member", {
+      name: "Updated Member",
+      email: "new-member@example.test",
+    });
+    assert.equal(edit.statusCode, 200, edit.body);
+    assert.equal(
+      f.store.db.prepare("SELECT email FROM users WHERE id='member'").get()!
+        .email,
+      "new-member@example.test",
+    );
+    const session = f.store.db
+      .prepare("SELECT hash FROM sessions WHERE user_id='demo-owner'")
+      .get() as { hash: string };
+    f.store.db
+      .prepare("UPDATE sessions SET created_at=? WHERE hash=?")
+      .run(Date.now() - 60 * 60000 - 1, session.hash);
+    assert.equal((await f.call("GET", "/auth/me")).statusCode, 401);
+    assert.equal(
+      f.store.db
+        .prepare("SELECT hash FROM sessions WHERE hash=?")
+        .get(session.hash),
+      undefined,
+    );
+  } finally {
+    await f.close();
+  }
+});

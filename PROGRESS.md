@@ -111,3 +111,7 @@ Removed the repeated site footer and its decorative leaf icon across app pages; 
 ## Sidebar cleanup
 
 Removed the household name and initials card from the left navigation. Household settings remain available under Settings; desktop and mobile navigation preserve their existing controls.
+
+## Household user management
+
+Settings now supports current-password-confirmed profile updates and owner editing of member names/emails; existing invite and password-change flows remain. Sessions expire 60 minutes after sign-in, with cookie lifetime aligned and background cleanup. Synthetic auth coverage confirms expiry and privilege checks.

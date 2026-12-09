@@ -32,6 +32,7 @@ const timer = setInterval(async () => {
   if (working) return;
   working = true;
   try {
+    store.db.prepare("DELETE FROM sessions WHERE created_at<=?").run(Date.now() - 60 * 60000);
     for (const c of publicConnections(store))
       if (c.next_run && c.next_run < Date.now())
         await syncConnection(store, c.id).catch(() =>

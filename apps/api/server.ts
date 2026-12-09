@@ -163,12 +163,11 @@ export async function createServer(
     const session = store.db
       .prepare("SELECT * FROM sessions WHERE hash=?")
       .get(sessionHash);
-    if (
-      !session ||
-      Number(session.created_at) < Date.now() - 30 * 86400000 ||
-      Number(session.last_seen) < Date.now() - 7 * 86400000
-    )
+    if (!session || Number(session.created_at) <= Date.now() - 60 * 60000) {
+      if (session)
+        store.db.prepare("DELETE FROM sessions WHERE hash=?").run(sessionHash);
       throw Object.assign(new Error("Please sign in"), { statusCode: 401 });
+    }
     const user = store.db
       .prepare("SELECT * FROM users WHERE id=? AND disabled=0")
       .get(session.user_id as string) as User | undefined;
@@ -237,6 +236,15 @@ export async function createServer(
       revision: z.number().int(),
     }),
     "POST /api/v1/invitations": z.object({ email: z.email() }),
+    "PATCH /api/v1/auth/profile": z.object({
+      name: z.string().trim().min(1).max(80),
+      email: z.email(),
+      current: z.string(),
+    }),
+    "PATCH /api/v1/users/:id": z.object({
+      name: z.string().trim().min(1).max(80),
+      email: z.email(),
+    }),
     "POST /api/v1/connections": z.object({
       setup_token: z.string().min(1),
       start: day,
@@ -327,7 +335,7 @@ export async function createServer(
         secure,
         sameSite: "strict",
         path: "/",
-        maxAge: 30 * 86400,
+        maxAge: 60 * 60,
       });
       return { user: safeUser(u), csrf };
     },
@@ -342,10 +350,51 @@ export async function createServer(
     reply.clearCookie("session", { path: "/" });
     return { ok: true };
   });
+  route(
+    "PATCH",
+    "/api/v1/auth/profile",
+    "Update your name and email",
+    async (req) => {
+      const b = z
+        .object({
+          name: z.string().trim().min(1).max(80),
+          email: z.email(),
+          current: z.string(),
+        })
+        .parse(req.body);
+      if (!(await checkPassword(b.current, req.user.password)))
+        throw Object.assign(new Error("Current password incorrect"), {
+          statusCode: 403,
+        });
+      const email = b.email.toLowerCase();
+      const duplicate = store.db
+        .prepare("SELECT id FROM users WHERE email=? AND id<>?")
+        .get(email, req.user.id);
+      if (duplicate) throw new Error("Email address already in use");
+      store.atomic(() => {
+        store.db
+          .prepare("UPDATE users SET name=?,email=? WHERE id=?")
+          .run(b.name, email, req.user.id);
+        store.db
+          .prepare("DELETE FROM sessions WHERE user_id=? AND hash<>?")
+          .run(req.user.id, req.sessionHash);
+        store.audit(
+          req.user.id,
+          "update-profile",
+          req.user.id,
+          { name: req.user.name, email: req.user.email },
+          { name: b.name, email },
+        );
+      });
+      return { user: { ...safeUser(req.user), name: b.name, email } };
+    },
+  );
   route("GET", "/api/v1/auth/sessions", "List your sessions", async (req) =>
     store.db
-      .prepare("SELECT hash,created_at,last_seen FROM sessions WHERE user_id=?")
-      .all(req.user.id)
+      .prepare(
+        "SELECT hash,created_at,last_seen FROM sessions WHERE user_id=? AND created_at>?",
+      )
+      .all(req.user.id, Date.now() - 60 * 60000)
       .map((s) => ({ ...s, current: s.hash === req.sessionHash })),
   );
   route(
@@ -429,6 +478,45 @@ export async function createServer(
         store.audit(id, "join", id);
         return { ok: true };
       });
+    },
+  );
+  route(
+    "PATCH",
+    "/api/v1/users/:id",
+    "Update household member",
+    async (req) => {
+      owner(req);
+      const id = (req.params as { id: string }).id;
+      const target = store.db
+        .prepare("SELECT * FROM users WHERE id=? AND disabled=0")
+        .get(id) as User | undefined;
+      if (!target || target.role === "owner")
+        throw Object.assign(new Error("Member not found"), { statusCode: 404 });
+      const b = z
+        .object({ name: z.string().trim().min(1).max(80), email: z.email() })
+        .parse(req.body);
+      const email = b.email.toLowerCase();
+      if (
+        store.db
+          .prepare("SELECT id FROM users WHERE email=? AND id<>?")
+          .get(email, id)
+      )
+        throw new Error("Email address already in use");
+      store.atomic(() => {
+        store.db
+          .prepare("UPDATE users SET name=?,email=? WHERE id=?")
+          .run(b.name, email, id);
+        if (email !== target.email)
+          store.db.prepare("DELETE FROM sessions WHERE user_id=?").run(id);
+        store.audit(
+          req.user.id,
+          "update-member",
+          id,
+          { name: target.name, email: target.email },
+          { name: b.name, email },
+        );
+      });
+      return { id, name: b.name, email, role: target.role };
     },
   );
   route(

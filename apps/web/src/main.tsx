@@ -3620,6 +3620,7 @@ function CoverageModal({
   );
 }
 function SettingsPage({ user, notice }: Props) {
+  const client = useQueryClient();
   const meta = useData("/meta"),
     users = useData("/users"),
     connections = useData("/connections"),
@@ -3628,6 +3629,7 @@ function SettingsPage({ user, notice }: Props) {
   const [tab, setTab] = useState("household"),
     [err, setErr] = useState(""),
     [invite, setInvite] = useState(""),
+    [editMember, setEditMember] = useState<any>(null),
     [category, setCategory] = useState<any>(),
     [undo, setUndo] = useState<any>(),
     [link, setLink] = useState<any>();
@@ -3734,6 +3736,11 @@ function SettingsPage({ user, notice }: Props) {
                   </div>
                   <span className="pill">{u.role}</span>
                   {user.role === "owner" && u.role !== "owner" && (
+                    <Button variant="ghost" onClick={() => setEditMember(u)}>
+                      Edit
+                    </Button>
+                  )}
+                  {user.role === "owner" && u.role !== "owner" && (
                     <Button
                       variant="ghost"
                       onClick={() => run("/users/" + u.id, {}, "DELETE")}
@@ -3767,6 +3774,50 @@ function SettingsPage({ user, notice }: Props) {
                     <Plus size={16} /> Create invite
                   </Button>
                 </form>
+              )}
+              {editMember && (
+                <Modal
+                  title="Edit household member"
+                  onClose={() => setEditMember(null)}
+                >
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const f = new FormData(e.currentTarget);
+                      if (
+                        await run(
+                          "/users/" + editMember.id,
+                          { name: f.get("name"), email: f.get("email") },
+                          "PATCH",
+                        )
+                      )
+                        setEditMember(null);
+                    }}
+                  >
+                    <Field label="Member name">
+                      <input
+                        name="name"
+                        defaultValue={editMember.name}
+                        required
+                        maxLength={80}
+                      />
+                    </Field>
+                    <Field label="Member email">
+                      <input
+                        name="email"
+                        type="email"
+                        defaultValue={editMember.email}
+                        required
+                      />
+                    </Field>
+                    <p className="muted">
+                      Changing the email signs this member out of their other
+                      sessions. They can change their own password under
+                      Security & activity.
+                    </p>
+                    <Button>Save member</Button>
+                  </form>
+                </Modal>
               )}
               {invite && (
                 <div className="invite-result">
@@ -4029,6 +4080,61 @@ function SettingsPage({ user, notice }: Props) {
           {tab === "security" && (
             <>
               <h2>Private by design.</h2>
+              <p className="muted">
+                Sessions expire 60 minutes after sign-in. Sign in again to
+                continue.
+              </p>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  const form = e.currentTarget,
+                    f = new FormData(form);
+                  if (
+                    await run(
+                      "/auth/profile",
+                      {
+                        name: f.get("name"),
+                        email: f.get("email"),
+                        current: f.get("current"),
+                      },
+                      "PATCH",
+                    )
+                  ) {
+                    form.reset();
+                    await client.invalidateQueries();
+                  }
+                }}
+              >
+                <h3>Your profile</h3>
+                <div className="form-grid">
+                  <Field label="Your name">
+                    <input
+                      name="name"
+                      defaultValue={user.name}
+                      required
+                      maxLength={80}
+                    />
+                  </Field>
+                  <Field label="Sign-in email">
+                    <input
+                      name="email"
+                      type="email"
+                      defaultValue={user.email}
+                      required
+                    />
+                  </Field>
+                  <Field label="Current password to confirm profile changes">
+                    <input
+                      name="current"
+                      type="password"
+                      autoComplete="current-password"
+                      required
+                    />
+                  </Field>
+                </div>
+                <Button>Save profile</Button>
+              </form>
+              <hr />
               <form
                 onSubmit={async (e) => {
                   e.preventDefault();

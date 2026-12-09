@@ -368,3 +368,9 @@ Reports and report exports exclude confirmed transfer pairs regardless of their 
 ### Bills & Income list controls
 
 The scheduled-items list defaults to case-insensitive alphabetical order, filters by item type, and can sort by next expected due date, amount in either direction, or category. Next due dates respect the household day, schedule frequency, pause/end status and short-month clamping. Remove the top-right Private & self-hosted badge.
+
+### Household user management and session lifetime
+
+- Owner can invite a member and edit that member's name and email; member activation requires a one-time, 48-hour link and a password they choose. The owner cannot view member passwords.
+- All users can change their own name/email after confirming their current password, change their own password, and revoke their own sessions. Email and password changes revoke other sessions. Owner removal disables the member and revokes all sessions.
+- Sessions expire absolutely after 60 minutes from sign-in and require reauthentication. Cookie lifetime matches. Sensitive actions retain origin and CSRF checks.

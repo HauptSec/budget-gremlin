@@ -611,3 +611,22 @@ test("bills and income list filters and sorts without the top-right privacy badg
   await page.getByLabel("Show items").selectOption("income");
   await expect(names).toHaveText([/^A paycheck fixture/]);
 });
+
+test("profile and household member management are visible in settings", async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
+  await expect(page.getByLabel("Invite a household member")).toBeVisible();
+  await page.getByRole("button", { name: "Security & activity" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Your profile" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Sign-in email")).toHaveValue(
+    "demo@budgetgremlin.local",
+  );
+  await expect(
+    page.getByText("Sessions expire 60 minutes after sign-in."),
+  ).toBeVisible();
+});
