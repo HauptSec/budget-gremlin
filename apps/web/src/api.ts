@@ -29,3 +29,5 @@ export const money = (n: number) =>
     n / 100,
   );
 export const dollars = (n: number) => String((n || 0) / 100);
+export const displayLabel = (value: string) =>
+  value.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());

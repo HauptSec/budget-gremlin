@@ -44,7 +44,7 @@ import {
   Leaf,
 } from "lucide-react";
 
-import { api, money, setCsrf, dollars } from "./api";
+import { api, money, setCsrf, dollars, displayLabel } from "./api";
 import { Button, Modal, Field, Empty, Loading, Alert } from "./ui";
 import { cents, period, shiftMonth } from "../../../packages/domain/index";
 import type {
@@ -704,7 +704,7 @@ function Overview({ user, notice, go }: Props) {
                 </span>
                 <div>
                   <strong>{a.name}</strong>
-                  <small>{a.type.replace("_", " ")}</small>
+                  <small>{displayLabel(a.type)}</small>
                 </div>
                 <strong>{money(a.balance ?? a.ledger_balance)}</strong>
               </div>
@@ -2454,7 +2454,7 @@ function Budgets({ notice }: Props) {
               Copy plan <ArrowRight size={15} />
             </Button>
           </div>
-          <div className="table-scroll">
+          <div className="table-scroll budget-table-scroll">
             <table className="budget-table">
               <thead>
                 <tr>
@@ -3161,7 +3161,7 @@ function Reports({ notice }: Props) {
                   </p>
                 </div>
               </div>
-              <div className="table-scroll">
+              <div className="table-scroll report-table-scroll">
                 <table>
                   <thead>
                     <tr>
@@ -3208,7 +3208,7 @@ function Reports({ notice }: Props) {
                   <p>{r.budgetNote}</p>
                 </div>
               </div>
-              <div className="table-scroll">
+              <div className="table-scroll report-table-scroll">
                 <table>
                   <thead>
                     <tr>
@@ -3377,7 +3377,7 @@ function Accounts({ notice }: Props) {
                 </button>
               </div>
               <h2>{a.name}</h2>
-              <p>{a.type.replace("_", " ")} · USD</p>
+              <p>{displayLabel(a.type)} · USD</p>
               <strong className="account-balance">
                 {money(a.balance ?? a.ledger_balance)}
               </strong>
@@ -3505,7 +3505,7 @@ function AccountModal({
               "property",
             ].map((t) => (
               <option key={t} value={t}>
-                {t.replace("_", " ")}
+                {displayLabel(t)}
               </option>
             ))}
           </select>
@@ -3876,8 +3876,8 @@ function SettingsPage({ user, notice }: Props) {
                               {c.name}
                             </span>
                             <span>
-                              {c.kind}
-                              {c.archived ? " · archived" : ""}
+                              {displayLabel(c.kind)}
+                              {c.archived ? " · Archived" : ""}
                             </span>
                             <ChevronRight size={15} />
                           </button>

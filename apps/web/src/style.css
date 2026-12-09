@@ -2453,3 +2453,179 @@ summary {
     display: none;
   }
 }
+
+/* Keep the primary controls and transaction amounts usable on narrow phones. */
+@media (max-width: 700px) {
+  main {
+    padding: 20px 14px 36px;
+  }
+  .mobile-menu {
+    margin: 8px 0 0 9px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .page-title p,
+  .panel-heading p,
+  .chart-caption,
+  .stat-detail,
+  .info-note p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+  .eyebrow {
+    font-size: 10px;
+  }
+  .panel-heading h2 {
+    font-size: 16px;
+  }
+  .filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    padding: 14px;
+  }
+  .filters .search-field {
+    grid-column: 1 / -1;
+    min-width: 0;
+  }
+  .filters select,
+  .filters input,
+  .filters .field,
+  .filters .btn {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    font-size: 13px;
+  }
+  .filters select,
+  .filters input {
+    min-height: 44px;
+  }
+  .filters > .btn {
+    min-height: 44px;
+  }
+  .transaction-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+  .transaction-table th:nth-child(4),
+  .transaction-table td:nth-child(4),
+  .transaction-table th:nth-child(5),
+  .transaction-table td:nth-child(5) {
+    display: none;
+  }
+  .transaction-table th,
+  .transaction-table td {
+    padding: 12px 5px;
+    font-size: 12px;
+  }
+  .transaction-table th:first-child,
+  .transaction-table td:first-child {
+    width: 36px;
+    padding-left: 9px;
+  }
+  .transaction-table th:nth-child(2) {
+    width: 47px;
+  }
+  .transaction-table th:nth-child(6) {
+    width: 89px;
+  }
+  .transaction-table th:last-child {
+    width: 38px;
+  }
+  .transaction-table td:nth-child(3) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .transaction-table .merchant-button strong {
+    font-size: 12px;
+  }
+  .transaction-table td:nth-child(6) {
+    font-size: 12px;
+    white-space: nowrap;
+  }
+  .transaction-table td:last-child .review-btn {
+    min-width: 36px;
+    min-height: 40px;
+  }
+  .table-footer,
+  .table-footer button {
+    font-size: 11px;
+  }
+  .report-table-scroll::before,
+  .budget-table-scroll::before {
+    content: "Swipe to see more columns →";
+    display: block;
+    padding: 8px 12px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .report-table-scroll table {
+    min-width: 520px;
+    font-size: 12px;
+  }
+  .report-table-scroll th,
+  .report-table-scroll td {
+    font-size: 11px;
+    padding: 12px;
+  }
+  .calendar-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .calendar-month-controls {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: end;
+    gap: 8px;
+  }
+  .calendar-month-controls .field,
+  .calendar-month-controls input,
+  .calendar-toolbar > .field,
+  .calendar-toolbar > .field select {
+    width: 100%;
+    min-width: 0;
+  }
+  .calendar-month-controls .icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .calendar-toolbar > .btn {
+    grid-column: 1 / -1;
+    justify-self: start;
+    min-height: 44px;
+  }
+  .recurring-suggestion .panel-heading {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  .recurring-suggestion .recurring-toolbar {
+    width: 100%;
+  }
+  .recurring-panel > .panel-heading {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 4px 0 16px;
+  }
+  .recurring-panel > .panel-heading .filters {
+    padding: 0;
+    border: 0;
+  }
+  .recurring-panel > .panel-heading .filters .field:first-child {
+    grid-column: 1 / -1;
+  }
+  .recurring-panel > .panel-heading .filters .field input,
+  .recurring-panel > .panel-heading .filters .field select {
+    width: 100%;
+  }
+  .recurring-suggestion .row {
+    flex-wrap: wrap;
+  }
+  .settings-nav button {
+    min-height: 44px;
+    font-size: 12px;
+  }
+}

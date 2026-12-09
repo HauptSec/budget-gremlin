@@ -110,6 +110,32 @@ test("mobile shell and accessibility", async ({ page }) => {
   ).toBeVisible();
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
 });
+test("phone transaction and report controls stay usable at narrow widths", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await login(page);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Transactions", exact: true }).click();
+  await expect(page.getByLabel("Search transactions")).toBeVisible();
+  await expect(page.getByLabel("Filter account")).toBeVisible();
+  await expect(page.locator(".transaction-table th:nth-child(6)")).toBeVisible();
+  await expect(page.locator(".transaction-table th:nth-child(4)")).toBeHidden();
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Reports", exact: true }).click();
+  expect(
+    await page.locator(".report-table-scroll").first().evaluate((element) =>
+      getComputedStyle(element, "::before").content,
+    ),
+  ).toContain("Swipe to see more columns");
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Calendar", exact: true }).click();
+  await expect(page.getByLabel("Calendar month", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Calendar status")).toBeVisible();
+  await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
+});
 test("logout protects the ledger and service worker never caches financial API", async ({
   page,
 }) => {
@@ -387,7 +413,7 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
   await page.getByRole("button", { name: "Close dialog" }).click();
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await page
-    .getByRole("button", { name: /Calendar fixture utility.*paid/ })
+    .getByRole("button", { name: /Calendar fixture utility.*Paid/ })
     .click();
   await expect(
     page.getByText("Automatically matched", { exact: true }),
@@ -405,7 +431,7 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
     .getByRole("button", { name: "Save occurrence", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: /Calendar fixture utility.*skipped/ }),
+    page.getByRole("button", { name: /Calendar fixture utility.*Skipped/ }),
   ).toBeVisible();
   await page.screenshot({
     path: "test-results/calendar-desktop.png",
@@ -675,7 +701,7 @@ test("recurring owner is optional and displayed once beside the name", async ({
       }),
     });
   await expect(row).toBeVisible();
-  await expect(row).toContainText("Utilities · Bill · any account");
+  await expect(row).toContainText("Utilities · Bill · Any account");
   await row
     .getByRole("button", { name: "Edit Browser test plan (Alex)" })
     .click();

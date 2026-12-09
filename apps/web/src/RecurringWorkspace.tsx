@@ -7,7 +7,7 @@ import {
   Plus,
   Repeat,
 } from "lucide-react";
-import { api, money, dollars } from "./api";
+import { api, money, dollars, displayLabel } from "./api";
 import { Alert, Button, Empty, Field, Loading, Modal } from "./ui";
 import { frequencies } from "../../../packages/recurring/options.ts";
 import type { Schedule } from "../../../packages/recurring/index.ts";
@@ -160,30 +160,32 @@ export function RecurringWorkspace({
       {view === "calendar" ? (
         <>
           <section className="panel recurring-panel">
-            <div className="recurring-toolbar">
-              <button
-                className="icon-btn"
-                aria-label="Previous calendar month"
-                onClick={() => setSelectedMonth(shiftMonth(month, -1))}
-              >
-                <ChevronLeft size={18} />
-              </button>
-              <Field label="Calendar month">
-                <input
-                  type="month"
-                  value={month}
-                  onChange={(e) => {
-                    if (e.target.value) setSelectedMonth(e.target.value);
-                  }}
-                />
-              </Field>
-              <button
-                className="icon-btn"
-                aria-label="Next calendar month"
-                onClick={() => setSelectedMonth(shiftMonth(month, 1))}
-              >
-                <ChevronRight size={18} />
-              </button>
+            <div className="recurring-toolbar calendar-toolbar">
+              <div className="calendar-month-controls">
+                <button
+                  className="icon-btn"
+                  aria-label="Previous calendar month"
+                  onClick={() => setSelectedMonth(shiftMonth(month, -1))}
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <Field label="Calendar month">
+                  <input
+                    type="month"
+                    value={month}
+                    onChange={(e) => {
+                      if (e.target.value) setSelectedMonth(e.target.value);
+                    }}
+                  />
+                </Field>
+                <button
+                  className="icon-btn"
+                  aria-label="Next calendar month"
+                  onClick={() => setSelectedMonth(shiftMonth(month, 1))}
+                >
+                  <ChevronRight size={18} />
+                </button>
+              </div>
               <Button
                 variant="ghost"
                 onClick={() => setSelectedMonth(today.slice(0, 7))}
@@ -207,7 +209,7 @@ export function RecurringWorkspace({
                     "skipped",
                   ].map((v) => (
                     <option key={v} value={v}>
-                      {v === "paid" ? "Paid / received" : v}
+                      {v === "paid" ? "Paid / received" : displayLabel(v)}
                     </option>
                   ))}
                 </select>
@@ -301,7 +303,7 @@ export function RecurringWorkspace({
                           {money(o.amount)}
                         </span>
                         <small>
-                          {o.status}
+                          {displayLabel(o.status)}
                           {o.kind === "transfer" ? " · transfer" : ""}
                         </small>
                       </button>
@@ -376,14 +378,16 @@ export function RecurringWorkspace({
                   <article key={r.id} className="recurring-row">
                     <div>
                       <h3>
-                        {scheduleDisplayName(r)} {!r.active && <small>Paused</small>}
+                        {scheduleDisplayName(r)}{" "}
+                        {!r.active && <small>Paused</small>}
                       </h3>
                       <p>{scheduleLabel(r)}</p>
                       <small>
-                        {categoryName(r.category_id)} · {r.kind[0].toUpperCase() + r.kind.slice(1)}
+                        {categoryName(r.category_id)} ·{" "}
+                        {r.kind[0].toUpperCase() + r.kind.slice(1)}
                         {r.account_id
                           ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived account"}`
-                          : " · any account"}
+                          : " · Any account"}
                       </small>
                     </div>
                     <strong>
@@ -736,7 +740,11 @@ export function ScheduleEditor({
         </Field>
         <div className="form-grid">
           <Field label="Owner (optional)">
-            <select name="owner" aria-label="Owner (optional)" defaultValue={item.owner || ""}>
+            <select
+              name="owner"
+              aria-label="Owner (optional)"
+              defaultValue={item.owner || ""}
+            >
               <option value="">No owner</option>
               <option value="Alex">Alex</option>
               <option value="Laura">Laura</option>
@@ -963,7 +971,7 @@ function OccurrenceEditor({
   return (
     <Modal
       title={o.name}
-      description={`${dateLabel(o.date)} · ${o.status}. Changes here affect this occurrence only.`}
+      description={`${dateLabel(o.date)} · ${displayLabel(o.status)}. Changes here affect this occurrence only.`}
       onClose={onClose}
     >
       <form
@@ -994,7 +1002,8 @@ function OccurrenceEditor({
               </strong>
               <p>
                 {o.transaction.merchant} · {dateLabel(o.transaction.date)} ·{" "}
-                {money(o.transaction.amount)} · {o.transaction.status}
+                {money(o.transaction.amount)} ·{" "}
+                {displayLabel(o.transaction.status)}
               </p>
               <p>
                 Difference from estimate: {money(o.variance)}. Matching does not
@@ -1057,7 +1066,8 @@ function OccurrenceEditor({
                   <option value="">Select a transaction</option>
                   {o.candidates.map((t: any) => (
                     <option key={t.id} value={t.id}>
-                      {t.date} · {t.merchant} · {money(t.amount)} · {t.status}
+                      {t.date} · {t.merchant} · {money(t.amount)} ·{" "}
+                      {displayLabel(t.status)}
                     </option>
                   ))}
                 </select>
@@ -1133,7 +1143,7 @@ function RecentActivity({
               {query.data.rows.map((t: any) => (
                 <li key={t.id}>
                   {dateLabel(t.date)} · {t.merchant} · {money(t.amount)} ·{" "}
-                  {t.status} ·{" "}
+                  {displayLabel(t.status)} ·{" "}
                   {t.match_source === "manual"
                     ? "Manually linked"
                     : "Automatically matched"}

@@ -8,7 +8,7 @@ import {
   Check,
   RefreshCw,
 } from "lucide-react";
-import { api, money } from "./api";
+import { api, money, displayLabel } from "./api";
 import { Button, Field, Alert, Loading } from "./ui";
 const useData = (path: string) =>
   useQuery({ queryKey: [path], queryFn: () => api(path) });
@@ -333,8 +333,9 @@ export function AiWorkspace({
                   <div>
                     <strong>{r.name}</strong>
                     <p>
-                      {r.kind} · {money(r.amount)} · {r.frequency || "monthly"}{" "}
-                      · {r.active ? "Active" : "Inactive"}
+                      {displayLabel(r.kind)} · {money(r.amount)} ·{" "}
+                      {displayLabel(r.frequency || "monthly")} ·{" "}
+                      {r.active ? "Active" : "Inactive"}
                     </p>
                   </div>
                   <Button
@@ -412,8 +413,8 @@ function ProposalDetails({ p, categories }: any) {
   if (p.kind === "recurring")
     return (
       <p>
-        {p.after.name} · {p.after.kind} · {money(p.after.amount)} monthly · day{" "}
-        {p.after.due_day} · {category(p.after.category_id)}
+        {p.after.name} · {displayLabel(p.after.kind)} · {money(p.after.amount)}{" "}
+        Monthly · Day {p.after.due_day} · {category(p.after.category_id)}
         {p.before ? ` (previously ${money(p.before.amount)})` : " (new item)"}
       </p>
     );
