@@ -49,13 +49,13 @@ export function InstallApp() {
       <Button
         variant="ghost"
         className="install-trigger"
-        aria-label="Install app"
+        aria-label="Install App"
         onClick={() => {
           setMessage("");
           setOpen(true);
         }}
       >
-        <Download size={16} /> <span>Install app</span>
+        <Download size={16} /> <span>Install App</span>
       </Button>
       {open && (
         <Modal
@@ -87,7 +87,7 @@ export function InstallApp() {
                   }
                 }}
               >
-                Install on this device
+                Install On This Device
               </Button>
             </>
           ) : appleMobile ? (

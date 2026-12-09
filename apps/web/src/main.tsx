@@ -94,7 +94,7 @@ const nav = [
   ["calendar", "Calendar", CalendarDays],
   ["reports", "Reports", ChartNoAxesCombined],
   ["accounts", "Accounts", CreditCard],
-  ["ai", "AI assistant", Sparkles],
+  ["ai", "AI Assistant", Sparkles],
   ["settings", "Settings", SettingsIcon],
 ] as const;
 function useData<T = any>(path: string) {
@@ -161,7 +161,7 @@ function App() {
           document.getElementById("main")?.focus();
         }}
       >
-        Skip to content
+          Skip To Content
       </a>
       <aside className={"sidebar " + (mobile ? "open" : "")}>
         <a className="brand" href="#overview">
@@ -174,12 +174,12 @@ function App() {
         <button
           className="mobile-close icon-btn"
           onClick={() => setMobile(false)}
-          aria-label="Close navigation"
+          aria-label="Close Navigation"
         >
           <X />
         </button>
         <div className="nav-label">YOUR FINANCES</div>
-        <nav aria-label="Main navigation">
+        <nav aria-label="Main Navigation">
           {nav.map(([id, label, Icon]) => (
             <button
               key={id}
@@ -198,17 +198,17 @@ function App() {
             className="theme-switch"
             type="button"
             onClick={() => setTheme(theme === "light" ? "dark" : "light")}
-            aria-label="Toggle color theme"
+            aria-label="Toggle Color Theme"
           >
             {theme === "light" ? <Moon size={18} /> : <Sun size={18} />}
-            {theme === "light" ? "Dark mode" : "Light mode"}
+            {theme === "light" ? "Dark Mode" : "Light Mode"}
           </button>
           <div className="user">
             <span className="avatar">{user.name[0]}</span>
             <div>
               <strong>{user.name}</strong>
               <small>
-                {user.role === "owner" ? "Household owner" : "Household member"}
+                {user.role === "owner" ? "Household Owner" : "Household Member"}
               </small>
             </div>
             <button
@@ -231,7 +231,7 @@ function App() {
         <button
           className="icon-btn mobile-menu"
           onClick={() => setMobile(true)}
-          aria-label="Open navigation"
+          aria-label="Open Navigation"
         >
           <Menu size={20} />
         </button>
@@ -315,7 +315,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
         <h2>Meet your money.</h2>
         <p>Sign in to your Budget Gremlin household.</p>
         {error && <Alert>{error}</Alert>}
-        <Field label="Email address">
+        <Field label="Email Address">
           <input
             name="email"
             type="email"
@@ -333,7 +333,7 @@ function Login({ onLogin }: { onLogin: () => void }) {
           />
         </Field>
         <Button disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"} <ArrowRight size={17} />
+          {busy ? "Signing in…" : "Sign In"} <ArrowRight size={17} />
         </Button>
         <small className="auth-help">
           First time here? Create the owner with <code>npm run setup</code>.
@@ -375,13 +375,13 @@ function Invite() {
         ) : (
           <>
             {err && <Alert>{err}</Alert>}
-            <Field label="Your name">
+            <Field label="Your Name">
               <input name="name" required />
             </Field>
-            <Field label="Choose a password (12+ characters)">
+            <Field label="Choose A Password (12+ Characters)">
               <input type="password" name="password" minLength={12} required />
             </Field>
-            <Button>Join household</Button>
+            <Button>Join Household</Button>
           </>
         )}
       </form>
@@ -420,14 +420,14 @@ function MonthPicker({
   return (
     <div className="month-picker">
       <button
-        aria-label="Previous month"
+        aria-label="Previous Month"
         onClick={() => onChange(shiftMonth(value + "-01", -1).slice(0, 7))}
       >
         <ChevronLeft size={16} />
       </button>
       <CalendarDays size={15} />
       <input
-        aria-label="Budget month"
+        aria-label="Budget Month"
         type="month"
         value={value}
         onChange={(e) => {
@@ -435,7 +435,7 @@ function MonthPicker({
         }}
       />
       <button
-        aria-label="Next month"
+        aria-label="Next Month"
         onClick={() => onChange(shiftMonth(value + "-01", 1).slice(0, 7))}
       >
         <ChevronRight size={16} />
@@ -494,10 +494,10 @@ function Overview({ user, notice, go }: Props) {
         subtitle="Here's where things stand. You've got this."
       >
         <Button variant="secondary" onClick={() => go("transactions")}>
-          <Upload size={16} /> Import transactions
+          <Upload size={16} /> Import Transactions
         </Button>
         <Button onClick={() => setAdd(true)}>
-          <Plus size={17} /> Add transaction
+          <Plus size={17} /> Add Transaction
         </Button>
       </PageTitle>
       {meta.data.settings.demo && (
@@ -507,7 +507,7 @@ function Overview({ user, notice, go }: Props) {
         </div>
       )}
       <div className="overview-period">
-        <h2>This month at a glance</h2>
+        <h2>This Month At A Glance</h2>
         <span>
           <CalendarDays size={15} />
           {new Date(m + "-15").toLocaleDateString("en-US", {
@@ -518,14 +518,14 @@ function Overview({ user, notice, go }: Props) {
       </div>
       <div className="stats-grid">
         <Stat
-          label="Left to spend"
-          value={b.lines.length ? money(b.left) : "No plan yet"}
+          label="Left To Spend"
+          value={b.lines.length ? money(b.left) : "No Plan Yet"}
           detail={
             <>
               <span className="tiny-dot" />{" "}
               {b.lines.length
                 ? "Within your monthly plan"
-                : "Create your first budget"}
+                : "Create Your First Budget"}
             </>
           }
           icon={Wallet}
@@ -538,13 +538,13 @@ function Overview({ user, notice, go }: Props) {
           icon={ArrowDownLeft}
         />
         <Stat
-          label="Spent so far"
+          label="Spent So Far"
           value={money(r.spending)}
           detail={`${money(b.pending)} pending separately`}
           icon={ArrowUpRight}
         />
         <Stat
-          label="Net cash flow"
+          label="Net Cash Flow"
           value={money(r.net)}
           detail="Income minus posted expenses"
           icon={ChartNoAxesCombined}
@@ -554,7 +554,7 @@ function Overview({ user, notice, go }: Props) {
         <section className="panel cashflow">
           <div className="panel-heading">
             <div>
-              <h2>The bigger picture</h2>
+              <h2>The Bigger Picture</h2>
               <p>Income and spending, day by day</p>
             </div>
             <div className="chart-legend">
@@ -576,17 +576,17 @@ function Overview({ user, notice, go }: Props) {
           <div className="chart-caption">
             <span>Posted activity · transfers excluded</span>
             <button className="text-button" onClick={() => go("reports")}>
-              Explore reports <ArrowRight size={14} />
+              Explore Reports <ArrowRight size={14} />
             </button>
           </div>
           <details className="chart-data">
-            <summary>View daily chart data</summary>
+            <summary>View Daily Chart Data</summary>
             <table>
               <thead>
                 <tr>
                   <th>Date</th>
-                  <th>Cumulative income</th>
-                  <th>Cumulative spending</th>
+                  <th>Cumulative Income</th>
+                  <th>Cumulative Spending</th>
                 </tr>
               </thead>
               <tbody>
@@ -604,8 +604,8 @@ function Overview({ user, notice, go }: Props) {
         <section className="panel budget-snapshot">
           <div className="panel-heading">
             <div>
-              <h2>A little room to breathe</h2>
-              <p>Your monthly budget</p>
+              <h2>A Little Room To Breathe</h2>
+              <p>Your Monthly Budget</p>
             </div>
             <Wallet size={20} />
           </div>
@@ -635,7 +635,7 @@ function Overview({ user, notice, go }: Props) {
           <div className="snapshot-legend">
             <span>
               <i className="income-dot" />
-              Spent & committed
+              Spent & Committed
             </span>
             <span>
               <i className="remaining-dot" />
@@ -643,17 +643,17 @@ function Overview({ user, notice, go }: Props) {
             </span>
           </div>
           <button className="snapshot-action" onClick={() => go("budget")}>
-            View your budget <ArrowRight size={16} />
+            View Your Budget <ArrowRight size={16} />
           </button>
         </section>
         <section className="panel recent">
           <div className="panel-heading">
             <div>
-              <h2>The latest little things</h2>
+              <h2>The Latest Little Things</h2>
               <p>Recent transactions across your accounts</p>
             </div>
             <button className="text-button" onClick={() => go("transactions")}>
-              View all <ArrowRight size={14} />
+              View All <ArrowRight size={14} />
             </button>
           </div>
           {tx.data?.rows.length ? (
@@ -681,7 +681,7 @@ function Overview({ user, notice, go }: Props) {
               ))}
             </div>
           ) : (
-            <Empty title="Your story starts here">
+            <Empty title="Your Story Starts Here">
               Import a statement or add your first transaction.
             </Empty>
           )}
@@ -689,8 +689,8 @@ function Overview({ user, notice, go }: Props) {
         <section className="panel account-snapshot">
           <div className="panel-heading">
             <div>
-              <h2>All in one place</h2>
-              <p>Your accounts</p>
+              <h2>All In One Place</h2>
+              <p>Your Accounts</p>
             </div>
             <CreditCard size={20} />
           </div>
@@ -710,7 +710,7 @@ function Overview({ user, notice, go }: Props) {
               </div>
             ))}
           <button className="snapshot-action" onClick={() => go("accounts")}>
-            Manage accounts <ArrowRight size={16} />
+              Manage Accounts <ArrowRight size={16} />
           </button>
         </section>
       </div>
@@ -838,7 +838,7 @@ function Transactions({ notice }: Props) {
           <Upload size={16} /> Import CSV
         </Button>
         <Button onClick={() => setEdit(null)}>
-          <Plus size={17} /> Add transaction
+          <Plus size={17} /> Add Transaction
         </Button>
       </PageTitle>
       {err && <Alert>{err}</Alert>}
@@ -851,7 +851,7 @@ function Transactions({ notice }: Props) {
               setPage(1);
             }}
           >
-            All transactions
+            All Transactions
           </button>
           <button
             className={review === "false" ? "selected" : ""}
@@ -860,7 +860,7 @@ function Transactions({ notice }: Props) {
               setPage(1);
             }}
           >
-            Needs review <span className="pill">Review</span>
+            Needs Review <span className="pill">Review</span>
           </button>
         </div>
         <div className="row">
@@ -880,7 +880,7 @@ function Transactions({ notice }: Props) {
           <div className="search-field">
             <Search size={17} />
             <input
-              aria-label="Search transactions"
+              aria-label="Search Transactions"
               placeholder="Search merchants, notes…"
               value={search}
               onChange={(e) => {
@@ -890,14 +890,14 @@ function Transactions({ notice }: Props) {
             />
           </div>
           <select
-            aria-label="Filter account"
+            aria-label="Filter Account"
             value={account}
             onChange={(e) => {
               setAccount(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">All accounts</option>
+            <option value="">All Accounts</option>
             {meta.data.accounts.map((a: Account) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -905,14 +905,14 @@ function Transactions({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Filter category"
+            aria-label="Filter Category"
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">All categories</option>
+            <option value="">All Categories</option>
             {meta.data.categories.map((c: Category) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -920,7 +920,7 @@ function Transactions({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Filter money flow"
+            aria-label="Filter Money Flow"
             value={flow}
             onChange={(e) => {
               setFlow(e.target.value);
@@ -928,31 +928,31 @@ function Transactions({ notice }: Props) {
               setSelected([]);
             }}
           >
-            <option value="">All money flows</option>
+            <option value="">All Money Flows</option>
             <option value="income">Income</option>
-            <option value="in">All money in</option>
-            <option value="out">All money out</option>
+            <option value="in">All Money In</option>
+            <option value="out">All Money Out</option>
           </select>
           <select
-            aria-label="Filter transaction status"
+            aria-label="Filter Transaction Status"
             value={status}
             onChange={(e) => {
               setStatus(e.target.value);
               setPage(1);
             }}
           >
-            <option value="">Any status</option>
+            <option value="">Any Status</option>
             <option value="posted">Posted</option>
             <option value="pending">Pending</option>
           </select>
           <Button variant="ghost" onClick={() => setAdvanced(!advanced)}>
             <Filter size={15} />
-            More filters
+            More Filters
           </Button>
         </div>
         {advanced && (
           <div className="filters">
-            <Field label="From date">
+            <Field label="From Date">
               <input
                 type="date"
                 value={from}
@@ -962,7 +962,7 @@ function Transactions({ notice }: Props) {
                 }}
               />
             </Field>
-            <Field label="To date">
+            <Field label="To Date">
               <input
                 type="date"
                 value={to}
@@ -981,7 +981,7 @@ function Transactions({ notice }: Props) {
                 }}
               />
             </Field>
-            <Field label="Minimum signed amount ($)">
+            <Field label="Minimum Signed Amount ($)">
               <input
                 type="number"
                 step="0.01"
@@ -992,7 +992,7 @@ function Transactions({ notice }: Props) {
                 }}
               />
             </Field>
-            <Field label="Maximum signed amount ($)">
+            <Field label="Maximum Signed Amount ($)">
               <input
                 type="number"
                 step="0.01"
@@ -1014,7 +1014,7 @@ function Transactions({ notice }: Props) {
                 setPage(1);
               }}
             >
-              Clear date/tag/amount filters
+              Clear Date/Tag/Amount Filters
             </Button>
           </div>
         )}
@@ -1025,10 +1025,10 @@ function Transactions({ notice }: Props) {
               variant="secondary"
               onClick={() => bulk({ reviewed: true })}
             >
-              <CheckCheck size={16} /> Mark reviewed
+              <CheckCheck size={16} /> Mark Reviewed
             </Button>
             <select
-              aria-label="Bulk category"
+              aria-label="Bulk Category"
               defaultValue=""
               onChange={(e) => {
                 if (e.target.value) void bulk({ category_id: e.target.value });
@@ -1061,7 +1061,7 @@ function Transactions({ notice }: Props) {
                   <tr>
                     <th>
                       <input
-                        aria-label="Select visible transactions"
+                        aria-label="Select Visible Transactions"
                         type="checkbox"
                         checked={
                           query.data.rows.length > 0 &&
@@ -1084,7 +1084,7 @@ function Transactions({ notice }: Props) {
                     <th>Account</th>
                     <th className="right">Amount</th>
                     <th>
-                      <span className="sr-only">Review status</span>
+                      <span className="sr-only">Review Status</span>
                     </th>
                   </tr>
                 </thead>
@@ -1166,7 +1166,7 @@ function Transactions({ notice }: Props) {
                           className={
                             "review-btn " + (t.reviewed ? "reviewed" : "")
                           }
-                          aria-label={t.reviewed ? "Reviewed" : "Mark reviewed"}
+                          aria-label={t.reviewed ? "Reviewed" : "Mark Reviewed"}
                           onClick={async () => {
                             try {
                               await api("/transactions/bulk", {
@@ -1199,7 +1199,7 @@ function Transactions({ notice }: Props) {
                 <button
                   className="icon-btn"
                   disabled={page === 1}
-                  aria-label="Previous page"
+                  aria-label="Previous Page"
                   onClick={() => setPage(page - 1)}
                 >
                   <ChevronLeft size={17} />
@@ -1210,7 +1210,7 @@ function Transactions({ notice }: Props) {
                 <button
                   className="icon-btn"
                   disabled={page >= query.data.pages}
-                  aria-label="Next page"
+                  aria-label="Next Page"
                   onClick={() => setPage(page + 1)}
                 >
                   <ChevronRight size={17} />
@@ -1219,7 +1219,7 @@ function Transactions({ notice }: Props) {
             </div>
           </>
         ) : (
-          <Empty title="Nothing here just yet">
+          <Empty title="Nothing Here Just Yet">
             Try another filter, import a CSV, or add a transaction.
           </Empty>
         )}
@@ -1313,7 +1313,7 @@ function TransactionModal({
     );
   return (
     <Modal
-      title={tx ? "Transaction details" : "Add a transaction"}
+      title={tx ? "Transaction Details" : "Add A Transaction"}
       description={
         tx
           ? `${tx.source} · Classification: ${tx.classification_source}${tx.locked ? " · Locked" : ""}`
@@ -1437,7 +1437,7 @@ function TransactionModal({
               ])
             }
           >
-            <Plus size={14} /> Split transaction
+            <Plus size={14} /> Split Transaction
           </button>
         </div>
         {parts.map((p, i) => (
@@ -1464,7 +1464,7 @@ function TransactionModal({
             {parts.length > 1 && (
               <>
                 <input
-                  aria-label={`Split amount ${i + 1}`}
+                  aria-label={`Split Amount ${i + 1}`}
                   value={p.value}
                   onChange={(e) =>
                     setParts(
@@ -1478,7 +1478,7 @@ function TransactionModal({
                 <button
                   type="button"
                   className="icon-btn"
-                  aria-label="Remove split"
+                  aria-label="Remove Split"
                   onClick={() => setParts(parts.filter((_, j) => j !== i))}
                 >
                   <X size={15} />
@@ -1487,7 +1487,7 @@ function TransactionModal({
             )}
             <input
               aria-label={`Tags ${i + 1}`}
-              placeholder="Tags, comma separated"
+              placeholder="Tags, Comma Separated"
               value={p.tags.join(", ")}
               onChange={(e) =>
                 setParts(
@@ -1521,7 +1521,7 @@ function TransactionModal({
             name="reviewed"
             defaultChecked={tx?.reviewed}
           />{" "}
-          Mark as reviewed
+            Mark As Reviewed
         </label>
         {parts.length === 1 && (
           <label className="check-label">
@@ -1568,7 +1568,7 @@ function TransactionModal({
                 });
               }}
             >
-              Add to bills and income
+              Add To Bills And Income
             </Button>
             <p className="fine-print">
               Starts from the saved transaction; unsaved edits are not included.
@@ -1597,7 +1597,7 @@ function TransactionModal({
               }
             }}
           >
-            Unlink transfer pair
+            Unlink Transfer Pair
           </Button>
         )}
         <div className="modal-footer">
@@ -1605,7 +1605,7 @@ function TransactionModal({
             Cancel
           </Button>
           <Button disabled={busy || !meta.accounts.length}>
-            {busy ? "Saving…" : "Save transaction"}
+            {busy ? "Saving…" : "Save Transaction"}
           </Button>
         </div>
         {!meta.accounts.length && (
@@ -1647,13 +1647,13 @@ function ImportModal({
   return (
     <Modal
       wide
-      title="Bring your transactions home"
+      title="Bring Your Transactions Home"
       description="Upload a bank CSV, confirm the mapping, then review before importing."
       onClose={onClose}
     >
       {err && <Alert>{err}</Alert>}
       <div className="form-grid">
-        <Field label="Destination account">
+        <Field label="Destination Account">
           <select
             value={account}
             onChange={(e) => {
@@ -1670,7 +1670,7 @@ function ImportModal({
               ))}
           </select>
         </Field>
-        <Field label="CSV statement">
+        <Field label="CSV Statement">
           <input
             type="file"
             accept=".csv,text/csv"
@@ -1719,7 +1719,7 @@ function ImportModal({
             key={k}
             label={
               k === "amount"
-                ? "Signed amount column (or leave blank)"
+                ? "Signed Amount Column (Or Leave Blank)"
                 : k[0].toUpperCase() + k.slice(1) + " column"
             }
           >
@@ -1729,7 +1729,7 @@ function ImportModal({
             />
           </Field>
         ))}
-        <Field label="Date format">
+        <Field label="Date Format">
           <select
             value={mapping.date_format}
             onChange={(e) => change("date_format", e.target.value)}
@@ -1745,12 +1745,12 @@ function ImportModal({
             checked={mapping.invert}
             onChange={(e) => change("invert", e.target.checked)}
           />{" "}
-          Invert amount signs
+            Invert Amount Signs
         </label>
       </div>
       {csv && (
         <details>
-          <summary>File preview</summary>
+          <summary>File Preview</summary>
           <pre className="file-preview">{csv.slice(0, 1200)}</pre>
         </details>
       )}
@@ -1782,7 +1782,7 @@ function ImportModal({
                     <td>
                       {r.error ||
                         (r.candidates.length
-                          ? "Needs duplicate review"
+                          ? "Needs Duplicate Review"
                           : "Ready")}
                     </td>
                   </tr>
@@ -1836,8 +1836,8 @@ function ImportModal({
           {busy
             ? "Working…"
             : preview
-              ? "Import valid rows"
-              : "Preview mapping"}
+              ? "Import Valid Rows"
+              : "Preview Mapping"}
         </Button>
       </div>
     </Modal>
@@ -1895,7 +1895,7 @@ function RulesModal({
   return (
     <Modal
       wide
-      title="Make the little things automatic"
+      title="Make The Little Things Automatic"
       description="Lower priorities run first. The first matching rule wins; manual locks always remain intact."
       onClose={onClose}
     >
@@ -1966,16 +1966,16 @@ function RulesModal({
           });
         }}
       >
-        <h3>{draft.id ? "Edit rule" : "Add a classification rule"}</h3>
+        <h3>{draft.id ? "Edit Rule" : "Add A Classification Rule"}</h3>
         <div className="form-grid">
-          <Field label="Rule name">
+          <Field label="Rule Name">
             <input
               value={draft.name}
               onChange={(e) => setDraft({ ...draft, name: e.target.value })}
               required
             />
           </Field>
-          <Field label="Priority (lower runs first)">
+          <Field label="Priority (Lower Runs First)">
             <input
               type="number"
               min="0"
@@ -1986,7 +1986,7 @@ function RulesModal({
               }
             />
           </Field>
-          <Field label="Combine conditions">
+          <Field label="Combine Conditions">
             <select
               value={draft.mode}
               onChange={(e) => setDraft({ ...draft, mode: e.target.value })}
@@ -1995,7 +1995,7 @@ function RulesModal({
               <option value="any">Match any condition</option>
             </select>
           </Field>
-          <Field label="Assign category">
+          <Field label="Assign Category">
             <select
               value={draft.category_id}
               onChange={(e) =>
@@ -2015,7 +2015,7 @@ function RulesModal({
         {draft.predicates.map((p, i) => (
           <div className="rule-condition" key={i}>
             <select
-              aria-label={`Condition ${i + 1} field`}
+              aria-label={`Condition ${i + 1} Field`}
               value={p.field}
               onChange={(e) =>
                 patch(i, {
@@ -2027,9 +2027,9 @@ function RulesModal({
             >
               {[
                 ["merchant", "Merchant"],
-                ["raw_description", "Raw description"],
+                ["raw_description", "Raw Description"],
                 ["account_id", "Account"],
-                ["amount", "Signed amount (cents)"],
+                ["amount", "Signed Amount (Cents)"],
                 ["direction", "Direction"],
               ].map(([v, l]) => (
                 <option key={v} value={v}>
@@ -2040,9 +2040,9 @@ function RulesModal({
             {p.field === "amount" ? (
               <>
                 <input
-                  aria-label={`Condition ${i + 1} minimum cents`}
+                  aria-label={`Condition ${i + 1} Minimum Cents`}
                   type="number"
-                  placeholder="Min cents"
+                  placeholder="Min Cents"
                   value={p.min ?? ""}
                   onChange={(e) =>
                     patch(i, {
@@ -2051,9 +2051,9 @@ function RulesModal({
                   }
                 />
                 <input
-                  aria-label={`Condition ${i + 1} maximum cents`}
+                  aria-label={`Condition ${i + 1} Maximum Cents`}
                   type="number"
-                  placeholder="Max cents"
+                  placeholder="Max Cents"
                   value={p.max ?? ""}
                   onChange={(e) =>
                     patch(i, {
@@ -2064,12 +2064,12 @@ function RulesModal({
               </>
             ) : p.field === "account_id" ? (
               <select
-                aria-label={`Condition ${i + 1} account`}
+                aria-label={`Condition ${i + 1} Account`}
                 value={p.value}
                 onChange={(e) => patch(i, { value: e.target.value })}
                 required
               >
-                <option value="">Choose account</option>
+                <option value="">Choose Account</option>
                 {meta.accounts.map((a: Account) => (
                   <option key={a.id} value={a.id}>
                     {a.name}
@@ -2078,39 +2078,39 @@ function RulesModal({
               </select>
             ) : p.field === "direction" ? (
               <select
-                aria-label={`Condition ${i + 1} direction`}
+                aria-label={`Condition ${i + 1} Direction`}
                 value={p.value}
                 onChange={(e) => patch(i, { value: e.target.value })}
                 required
               >
-                <option value="">Choose direction</option>
+                <option value="">Choose Direction</option>
                 <option value="outflow">Outflow</option>
                 <option value="inflow">Inflow</option>
               </select>
             ) : (
               <>
                 <select
-                  aria-label={`Condition ${i + 1} operator`}
+                  aria-label={`Condition ${i + 1} Operator`}
                   value={p.op}
                   onChange={(e) => patch(i, { op: e.target.value })}
                 >
                   <option value="contains">Contains</option>
-                  <option value="equals">Exactly matches</option>
-                  <option value="prefix">Starts with</option>
+                  <option value="equals">Exactly Matches</option>
+                  <option value="prefix">Starts With</option>
                 </select>
                 <input
-                  aria-label={`Condition ${i + 1} value`}
+                  aria-label={`Condition ${i + 1} Value`}
                   value={p.value}
                   onChange={(e) => patch(i, { value: e.target.value })}
                   required
-                  placeholder="Text to match"
+                  placeholder="Text To Match"
                 />
               </>
             )}
             <button
               type="button"
               className="icon-btn"
-              aria-label={`Remove condition ${i + 1}`}
+              aria-label={`Remove Condition ${i + 1}`}
               disabled={draft.predicates.length === 1}
               onClick={() =>
                 setDraft({
@@ -2142,16 +2142,16 @@ function RulesModal({
             })
           }
         >
-          <Plus size={14} /> Add condition
+          <Plus size={14} /> Add Condition
         </Button>
         <div className="form-grid">
-          <Field label="Rename merchant (optional)">
+          <Field label="Rename Merchant (Optional)">
             <input
               value={draft.merchant}
               onChange={(e) => setDraft({ ...draft, merchant: e.target.value })}
             />
           </Field>
-          <Field label="Tags (comma separated)">
+          <Field label="Tags (Comma Separated)">
             <input
               value={draft.tags.join(", ")}
               onChange={(e) =>
@@ -2175,14 +2175,14 @@ function RulesModal({
           Mark matching transactions reviewed
         </label>
         <div className="row">
-          <Button type="submit">Save rule</Button>
+          <Button type="submit">Save Rule</Button>
           {draft.id && (
             <Button
               type="button"
               variant="secondary"
               onClick={() => setDraft(empty)}
             >
-              Cancel edit
+              Cancel Edit
             </Button>
           )}
         </div>
@@ -2197,7 +2197,7 @@ function RulesModal({
             perform(async () => setPreview(await api("/rules/preview", {})))
           }
         >
-          Preview existing matches
+          Preview Existing Matches
         </Button>
         {preview && (
           <Button
@@ -2211,7 +2211,7 @@ function RulesModal({
               })
             }
           >
-            Apply preview
+            Apply Preview
           </Button>
         )}
       </div>
@@ -2267,7 +2267,7 @@ function RulesModal({
           });
         }}
       >
-        <h3>Merchant defaults</h3>
+        <h3>Merchant Defaults</h3>
         <p className="fine-print">
           Exact merchant defaults apply to new imports after ordered rules.
         </p>
@@ -2281,10 +2281,10 @@ function RulesModal({
           </p>
         ))}
         <div className="form-grid">
-          <Field label="Default merchant">
+          <Field label="Default Merchant">
             <input name="merchant" required />
           </Field>
-          <Field label="Default category">
+          <Field label="Default Category">
             <select name="category">
               {meta.categories.map((c: Category) => (
                 <option key={c.id} value={c.id}>
@@ -2294,7 +2294,7 @@ function RulesModal({
             </select>
           </Field>
         </div>
-        <Button>Save merchant default</Button>
+        <Button>Save Merchant Default</Button>
       </form>
     </Modal>
   );
@@ -2321,12 +2321,12 @@ function ReconcileModal({
   return (
     <Modal
       wide
-      title="Keep your ledger tidy"
+      title="Keep Your Ledger Tidy"
       description="Confirm ambiguous duplicates and transfer pairs. Nothing is merged automatically."
       onClose={onClose}
     >
       {err && <Alert>{err}</Alert>}
-      <h3>Possible duplicates</h3>
+      <h3>Possible Duplicates</h3>
       {!duplicates.data?.length ? (
         <p className="muted">No duplicate candidates waiting.</p>
       ) : (
@@ -2342,7 +2342,7 @@ function ReconcileModal({
               variant="secondary"
               onClick={() => run("/duplicates/" + d.id, { match: null })}
             >
-              Keep as new
+              Keep As New
             </Button>
             {d.candidates.map((id: string, i: number) => (
               <Button
@@ -2355,7 +2355,7 @@ function ReconcileModal({
           </div>
         ))
       )}
-      <h3>Suggested transfers</h3>
+      <h3>Suggested Transfers</h3>
       {!transfers.data?.length ? (
         <p className="muted">No unmatched transfer pairs found.</p>
       ) : (
@@ -2373,7 +2373,7 @@ function ReconcileModal({
               variant="secondary"
               onClick={() => run("/transfers", { a: p.a.id, b: p.b.id })}
             >
-              Confirm transfer
+              Confirm Transfer
             </Button>
           </div>
         ))
@@ -2405,29 +2405,29 @@ function Budgets({ notice }: Props) {
             location.hash = "recurring";
           }}
         >
-          Recurring items
+          Recurring Items
         </Button>
         <Button onClick={() => setEditing(true)}>
-          <SlidersHorizontal size={16} /> Edit plan
+          <SlidersHorizontal size={16} /> Edit Plan
         </Button>
       </PageTitle>
       {err && <Alert>{err}</Alert>}
       <div className="stats-grid">
         <Stat
-          label="Left to spend"
-          value={b.lines.length ? money(b.left) : "No plan yet"}
+          label="Left To Spend"
+          value={b.lines.length ? money(b.left) : "No Plan Yet"}
           detail="After posted & pending expenses"
           icon={Wallet}
           accent
         />
         <Stat
-          label="Planned income"
+          label="Planned Income"
           value={money(b.expected_income)}
           detail="Your expectation for this month"
           icon={ArrowDownLeft}
         />
         <Stat
-          label="Not assigned"
+          label="Not Assigned"
           value={money(b.unallocated)}
           detail={
             b.unallocated < 0
@@ -2437,7 +2437,7 @@ function Budgets({ notice }: Props) {
           icon={Plus}
         />
         <Stat
-          label="Pending commitments"
+          label="Pending Commitments"
           value={money(b.pending)}
           detail="Not included in posted spending"
           icon={RefreshCw}
@@ -2447,11 +2447,11 @@ function Budgets({ notice }: Props) {
         <section className="panel">
           <div className="panel-heading">
             <div>
-              <h2>Your category plan</h2>
+              <h2>Your Category Plan</h2>
               <p>Full monthly allocations · negative balances stay visible</p>
             </div>
             <Button variant="secondary" onClick={() => setCopy(true)}>
-              Copy plan <ArrowRight size={15} />
+                    Copy Plan <ArrowRight size={15} />
             </Button>
           </div>
           <div className="table-scroll budget-table-scroll">
@@ -2513,7 +2513,7 @@ function Budgets({ notice }: Props) {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={6}>Unbudgeted category spending</td>
+                  <td colSpan={6}>Unbudgeted Category Spending</td>
                   <td className="right">{money(b.unbudgeted)}</td>
                 </tr>
               </tfoot>
@@ -2527,7 +2527,7 @@ function Budgets({ notice }: Props) {
           </Empty>
           <div className="empty-action">
             <Button onClick={() => setEditing(true)}>
-              Create monthly plan
+              Create Monthly Plan
             </Button>
             <Button
               variant="secondary"
@@ -2543,7 +2543,7 @@ function Budgets({ notice }: Props) {
                 }
               }}
             >
-              Copy previous month
+              Copy Previous Month
             </Button>
           </div>
         </section>
@@ -2569,7 +2569,7 @@ function Budgets({ notice }: Props) {
       )}
       {copy && (
         <Modal
-          title="Copy this plan"
+          title="Copy This Plan"
           description="Choose the destination month. Its existing allocations will be replaced."
           onClose={() => setCopy(false)}
         >
@@ -2589,7 +2589,7 @@ function Budgets({ notice }: Props) {
               }
             }}
           >
-            <Field label="Destination month">
+            <Field label="Destination Month">
               <input
                 type="month"
                 name="month"
@@ -2598,7 +2598,7 @@ function Budgets({ notice }: Props) {
               />
             </Field>
             <div className="modal-footer">
-              <Button>Copy allocations</Button>
+              <Button>Copy Allocations</Button>
             </div>
           </form>
         </Modal>
@@ -2621,7 +2621,7 @@ function BudgetModal({
   return (
     <Modal
       wide
-      title="Make a little plan"
+      title="Make A Little Plan"
       description="Rollover carries both positive and negative leftovers. Historical edits can affect later months."
       onClose={onClose}
     >
@@ -2668,7 +2668,7 @@ function BudgetModal({
       >
         {err && <Alert>{err}</Alert>}
         <Field
-          label="Expected monthly income"
+          label="Expected Monthly Income"
           hint={
             plan.recurring_floor?.expected_income
               ? `Scheduled minimum: ${money(plan.recurring_floor.expected_income)}`
@@ -2690,7 +2690,7 @@ function BudgetModal({
                 <th>Category</th>
                 <th>Allocation ($)</th>
                 <th>Rollover</th>
-                <th>Initial carry ($)</th>
+                <th>Initial Carry ($)</th>
               </tr>
             </thead>
             <tbody>
@@ -2728,7 +2728,7 @@ function BudgetModal({
                       <td>
                         <input
                           className="money-input"
-                          aria-label={`${c.name} allocation`}
+                          aria-label={`${c.name} Allocation`}
                           name={"amount:" + c.id}
                           defaultValue={dollars(line?.amount || 0)}
                           inputMode="decimal"
@@ -2737,7 +2737,7 @@ function BudgetModal({
                       <td>
                         <input
                           type="checkbox"
-                          aria-label={`${c.name} rollover`}
+                          aria-label={`${c.name} Rollover`}
                           name={"rollover:" + c.id}
                           defaultChecked={line?.rollover}
                         />
@@ -2745,7 +2745,7 @@ function BudgetModal({
                       <td>
                         <input
                           className="money-input"
-                          aria-label={`${c.name} opening carry`}
+                          aria-label={`${c.name} Opening Carry`}
                           name={"opening:" + c.id}
                           defaultValue={dollars(line?.opening || 0)}
                           inputMode="decimal"
@@ -2765,7 +2765,7 @@ function BudgetModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button>Save monthly plan</Button>
+          <Button>Save Monthly Plan</Button>
         </div>
       </form>
     </Modal>
@@ -2847,24 +2847,24 @@ function Reports({ notice }: Props) {
         <div className="filters">
           <CalendarDays size={18} />
           <select
-            aria-label="Report period"
+            aria-label="Report Period"
             value={preset}
             onChange={(e) => setPreset(e.target.value)}
           >
             {[
-              ["mtd", "Month to date"],
-              ["month", "Full month"],
-              ["previous-month", "Previous month"],
-              ["qtd", "Quarter to date"],
-              ["quarter", "Full quarter"],
-              ["previous-quarter", "Previous quarter"],
-              ["ytd", "Year to date"],
-              ["year", "Full year"],
-              ["previous-year", "Previous year"],
-              ["trailing-3", "Last 3 complete months"],
-              ["trailing-6", "Last 6 complete months"],
-              ["trailing-12", "Last 12 complete months"],
-              ["custom", "Custom range"],
+              ["mtd", "Month To Date"],
+              ["month", "Full Month"],
+              ["previous-month", "Previous Month"],
+              ["qtd", "Quarter To Date"],
+              ["quarter", "Full Quarter"],
+              ["previous-quarter", "Previous Quarter"],
+              ["ytd", "Year To Date"],
+              ["year", "Full Year"],
+              ["previous-year", "Previous Year"],
+              ["trailing-3", "Last 3 Complete Months"],
+              ["trailing-6", "Last 6 Complete Months"],
+              ["trailing-12", "Last 12 Complete Months"],
+              ["custom", "Custom Range"],
             ].map(([v, l]) => (
               <option key={v} value={v}>
                 {l}
@@ -2872,11 +2872,11 @@ function Reports({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Report account"
+            aria-label="Report Account"
             value={account}
             onChange={(e) => setAccount(e.target.value)}
           >
-            <option value="">All accounts</option>
+            <option value="">All Accounts</option>
             {meta.data.accounts.map((a: Account) => (
               <option key={a.id} value={a.id}>
                 {a.name}
@@ -2884,11 +2884,11 @@ function Reports({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Report category"
+            aria-label="Report Category"
             value={category}
             onChange={(e) => setCategory(e.target.value)}
           >
-            <option value="">All categories</option>
+            <option value="">All Categories</option>
             {meta.data.categories.map((c: Category) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -2896,11 +2896,11 @@ function Reports({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Report group"
+            aria-label="Report Group"
             value={group}
             onChange={(e) => setGroup(e.target.value)}
           >
-            <option value="">All groups</option>
+            <option value="">All Groups</option>
             {[
               ...new Set<string>(
                 meta.data.categories.map((c: Category) => c.group_name),
@@ -2910,22 +2910,22 @@ function Reports({ notice }: Props) {
             ))}
           </select>
           <select
-            aria-label="Report review state"
+            aria-label="Report Review State"
             value={reviewed}
             onChange={(e) => setReviewed(e.target.value)}
           >
-            <option value="">Any review state</option>
+            <option value="">Any Review State</option>
             <option value="true">Reviewed</option>
-            <option value="false">Needs review</option>
+            <option value="false">Needs Review</option>
           </select>
           <input
-            aria-label="Report merchant"
+            aria-label="Report Merchant"
             placeholder="Filter merchant…"
             value={merchant}
             onChange={(e) => setMerchant(e.target.value)}
           />
           <input
-            aria-label="Report tag"
+            aria-label="Report Tag"
             placeholder="Filter tag…"
             value={tag}
             onChange={(e) => setTag(e.target.value)}
@@ -2933,14 +2933,14 @@ function Reports({ notice }: Props) {
         </div>
         {preset === "custom" && (
           <div className="filters">
-            <Field label="Start date">
+            <Field label="Start Date">
               <input
                 type="date"
                 value={start}
                 onChange={(e) => setStart(e.target.value)}
               />
             </Field>
-            <Field label="End date">
+            <Field label="End Date">
               <input
                 type="date"
                 value={end}
@@ -2954,7 +2954,7 @@ function Reports({ notice }: Props) {
           <span>
             compared with {ranges.priorStart} — {ranges.priorEnd}
           </span>
-          <span className="pill">Posted only</span>
+          <span className="pill">Posted Only</span>
         </div>
       </div>
       {query.isPending ? (
@@ -2971,7 +2971,7 @@ function Reports({ notice }: Props) {
                   <strong>Some history may be incomplete.</strong> Comparisons
                   reflect imported records, not necessarily complete statements.
                   <details>
-                    <summary>Coverage details</summary>
+                    <summary>Coverage Details</summary>
                     {[
                       ...new Set<string>([
                         ...r.warnings,
@@ -3019,10 +3019,10 @@ function Reports({ notice }: Props) {
               </button>
               <button
                 className="stat-button"
-                onClick={() => show("Net cash flow", r.rows, true)}
+                onClick={() => show("Net Cash Flow", r.rows, true)}
               >
                 <Stat
-                  label="Net cash flow"
+                  label="Net Cash Flow"
                   value={money(r.net)}
                   detail={<Delta value={r.comparison?.netDelta} />}
                   icon={ChartNoAxesCombined}
@@ -3034,7 +3034,7 @@ function Reports({ notice }: Props) {
               <section className="panel">
                 <div className="panel-heading">
                   <div>
-                    <h2>Where it all went</h2>
+                    <h2>Where It All Went</h2>
                     <p>Net spending, with refunds included</p>
                   </div>
                   <div className="segmented small">
@@ -3100,14 +3100,14 @@ function Reports({ notice }: Props) {
                     },
                   )}
                   {!r.byCategory.length && (
-                    <Empty title="No posted expenses in this period" />
+                    <Empty title="No Posted Expenses In This Period" />
                   )}
                 </div>
               </section>
               <section className="panel">
                 <div className="panel-heading">
                   <div>
-                    <h2>Spending over time</h2>
+                    <h2>Spending Over Time</h2>
                     <p>Monthly totals in the selected range</p>
                   </div>
                 </div>
@@ -3115,7 +3115,7 @@ function Reports({ notice }: Props) {
                   <Charts mode="spending" data={r.monthly} />
                 </React.Suspense>
                 <details className="chart-data">
-                  <summary>View chart data</summary>
+                  <summary>View Chart Data</summary>
                   <table>
                     <thead>
                       <tr>
@@ -3299,7 +3299,7 @@ function Reports({ notice }: Props) {
               </tbody>
               <tfoot>
                 <tr>
-                  <th colSpan={3}>Exact total</th>
+                  <th colSpan={3}>Exact Total</th>
                   <th className="right">{money(drill.total)}</th>
                 </tr>
               </tfoot>
@@ -3311,7 +3311,7 @@ function Reports({ notice }: Props) {
   );
 }
 function Delta({ value }: { value: any }) {
-  if (!value) return <>No comparison</>;
+  if (!value) return <>No Comparison</>;
   return (
     <span>
       {value.amount >= 0 ? "+" : ""}
@@ -3336,7 +3336,7 @@ function Accounts({ notice }: Props) {
         subtitle="Keep balances and activity connected, without the clutter."
       >
         <Button onClick={() => setEdit(null)}>
-          <Plus size={17} /> Add account
+          <Plus size={17} /> Add Account
         </Button>
       </PageTitle>
       {query.data?.some((a: Account) => a.archived) && (
@@ -3346,7 +3346,7 @@ function Accounts({ notice }: Props) {
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
           />{" "}
-          Show archived accounts
+              Show Archived Accounts
         </label>
       )}
       <div className="accounts-grid">
@@ -3365,7 +3365,7 @@ function Accounts({ notice }: Props) {
                   {a.archived
                     ? "Archived"
                     : a.provider_id
-                      ? "Bank linked"
+                      ? "Bank Linked"
                       : "Manual"}
                 </span>
                 <button
@@ -3383,28 +3383,28 @@ function Accounts({ notice }: Props) {
               </strong>
               <small>
                 {a.balance != null
-                  ? "Source balance"
-                  : "Calculated ledger balance"}
+                  ? "Source Balance"
+                  : "Calculated Ledger Balance"}
               </small>
               <div className="account-details">
                 <span>
-                  Ledger balance<strong>{money(a.ledger_balance)}</strong>
+                        Ledger Balance<strong>{money(a.ledger_balance)}</strong>
                 </span>
                 <span>
-                  Source updated
+                        Source Updated
                   <strong>
                     {a.balance_at
                       ? new Date(a.balance_at).toLocaleDateString()
-                      : "Not synced"}
+                      : "Not Synced"}
                   </strong>
                 </span>
                 <span>
-                  In budgets
+                        In Budgets
                   <strong>{a.include_budgets ? "Included" : "Excluded"}</strong>
                 </span>
               </div>
               <Button variant="ghost" onClick={() => setCoverage(a)}>
-                <ShieldCheck size={15} /> Confirm statement coverage
+                <ShieldCheck size={15} /> Confirm Statement Coverage
               </Button>
             </section>
           ))}
@@ -3459,7 +3459,7 @@ function AccountModal({
 }) {
   const [err, setErr] = useState("");
   return (
-    <Modal title={a ? "Edit account" : "Add an account"} onClose={onClose}>
+    <Modal title={a ? "Edit Account" : "Add An Account"} onClose={onClose}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -3485,15 +3485,15 @@ function AccountModal({
         }}
       >
         {err && <Alert>{err}</Alert>}
-        <Field label="Account name">
+        <Field label="Account Name">
           <input
             name="name"
             defaultValue={a?.name}
             required
-            placeholder="Everyday checking"
+            placeholder="Everyday Checking"
           />
         </Field>
-        <Field label="Account type">
+        <Field label="Account Type">
           <select name="type" defaultValue={a?.type || "checking"}>
             {[
               "checking",
@@ -3512,7 +3512,7 @@ function AccountModal({
         </Field>
         <div className="form-grid">
           <Field
-            label="Opening balance ($)"
+            label="Opening Balance ($)"
             hint="Credit-card debt is negative."
           >
             <input
@@ -3523,7 +3523,7 @@ function AccountModal({
             />
           </Field>
           <Field
-            label="Opening date"
+            label="Opening Date"
             hint="Balance just before activity on this date."
           >
             <input
@@ -3540,7 +3540,7 @@ function AccountModal({
             name="budgets"
             defaultChecked={a?.include_budgets ?? true}
           />{" "}
-          Include in budgets
+              Include In Budgets
         </label>
         <label className="check-label">
           <input
@@ -3548,7 +3548,7 @@ function AccountModal({
             name="reports"
             defaultChecked={a?.include_reports ?? true}
           />{" "}
-          Include in reports
+              Include In Reports
         </label>
         {a && (
           <label className="check-label">
@@ -3564,7 +3564,7 @@ function AccountModal({
           <Button type="button" variant="secondary" onClick={onClose}>
             Cancel
           </Button>
-          <Button>Save account</Button>
+          <Button>Save Account</Button>
         </div>
       </form>
     </Modal>
@@ -3582,7 +3582,7 @@ function CoverageModal({
   const [err, setErr] = useState("");
   return (
     <Modal
-      title="Confirm complete history"
+      title="Confirm Complete History"
       description={`Only confirm dates you have checked against ${account.name}'s statements.`}
       onClose={onClose}
     >
@@ -3613,7 +3613,7 @@ function CoverageModal({
           </Field>
         </div>
         <div className="modal-footer">
-          <Button>Confirm coverage</Button>
+          <Button>Confirm Coverage</Button>
         </div>
       </form>
     </Modal>
@@ -3657,10 +3657,10 @@ function SettingsPage({ user, notice }: Props) {
           {[
             ["household", "Household"],
             ["categories", "Categories"],
-            ["connections", "Bank connections"],
-            ["data", "Data & backups"],
-            ["security", "Security & activity"],
-            ["ai", "AI integration"],
+            ["connections", "Bank Connections"],
+            ["data", "Data & Backups"],
+            ["security", "Security & Activity"],
+            ["ai", "AI Integration"],
           ].map(([id, label]) => (
             <button
               key={id}
@@ -3697,7 +3697,7 @@ function SettingsPage({ user, notice }: Props) {
                 }}
               >
                 <div className="form-grid">
-                  <Field label="Household name">
+                  <Field label="Household Name">
                     <input
                       name="name"
                       defaultValue={settings.name}
@@ -3705,7 +3705,7 @@ function SettingsPage({ user, notice }: Props) {
                       required
                     />
                   </Field>
-                  <Field label="Reporting timezone">
+                  <Field label="Reporting Timezone">
                     <input
                       name="timezone"
                       defaultValue={settings.timezone}
@@ -3723,7 +3723,7 @@ function SettingsPage({ user, notice }: Props) {
                   />{" "}
                   Deduct pending outflows from left-to-spend
                 </label>
-                {user.role === "owner" && <Button>Save preferences</Button>}
+                {user.role === "owner" && <Button>Save Preferences</Button>}
               </form>
               <hr />
               <h3>Members</h3>
@@ -3745,7 +3745,7 @@ function SettingsPage({ user, notice }: Props) {
                       variant="ghost"
                       onClick={() => run("/users/" + u.id, {}, "DELETE")}
                     >
-                      Remove access
+                    Remove Access
                     </Button>
                   )}
                 </div>
@@ -3762,7 +3762,7 @@ function SettingsPage({ user, notice }: Props) {
                     if (r) setInvite(r.url);
                   }}
                 >
-                  <Field label="Invite a household member">
+                  <Field label="Invite A Household Member">
                     <input
                       name="email"
                       type="email"
@@ -3771,13 +3771,13 @@ function SettingsPage({ user, notice }: Props) {
                     />
                   </Field>
                   <Button>
-                    <Plus size={16} /> Create invite
+                    <Plus size={16} /> Create Invite
                   </Button>
                 </form>
               )}
               {editMember && (
                 <Modal
-                  title="Edit household member"
+                  title="Edit Household Member"
                   onClose={() => setEditMember(null)}
                 >
                   <form
@@ -3794,7 +3794,7 @@ function SettingsPage({ user, notice }: Props) {
                         setEditMember(null);
                     }}
                   >
-                    <Field label="Member name">
+                    <Field label="Member Name">
                       <input
                         name="name"
                         defaultValue={editMember.name}
@@ -3802,7 +3802,7 @@ function SettingsPage({ user, notice }: Props) {
                         maxLength={80}
                       />
                     </Field>
-                    <Field label="Member email">
+                    <Field label="Member Email">
                       <input
                         name="email"
                         type="email"
@@ -3815,7 +3815,7 @@ function SettingsPage({ user, notice }: Props) {
                       sessions. They can change their own password under
                       Security & activity.
                     </p>
-                    <Button>Save member</Button>
+                    <Button>Save Member</Button>
                   </form>
                 </Modal>
               )}
@@ -3826,7 +3826,7 @@ function SettingsPage({ user, notice }: Props) {
                     hours.
                   </p>
                   <input
-                    aria-label="Invitation link"
+                    aria-label="Invitation Link"
                     value={invite}
                     readOnly
                     onFocus={(e) => e.target.select()}
@@ -3906,12 +3906,12 @@ function SettingsPage({ user, notice }: Props) {
                       <small>
                         {c.error === "partial_provider_error"
                           ? "SimpleFIN returned an incomplete response. Available accounts are kept; you can still link them and retry sync."
-                          : c.error || "Ready to sync"}
+                          : c.error || "Ready To Sync"}
                       </small>
                     </div>
                   </div>
                   <dl>
-                    <dt>Last attempt</dt>
+                    <dt>Last Attempt</dt>
                     <dd>
                       {c.last_attempt
                         ? new Date(c.last_attempt).toLocaleString()
@@ -3919,24 +3919,24 @@ function SettingsPage({ user, notice }: Props) {
                     </dd>
                     {c.last_range && (
                       <>
-                        <dt>Last requested dates</dt>
+                        <dt>Last Requested Dates</dt>
                         <dd>
                           {c.last_range.start} – {c.last_range.end} (end
                           exclusive; {c.last_range.mode})
                         </dd>
                       </>
                     )}
-                    <dt>History progress</dt>
+                    <dt>History Progress</dt>
                     <dd>
                       {c.cursor
                         ? `Next historical date: ${c.cursor}`
-                        : "Not started"}
+                        : "Not Started"}
                     </dd>
-                    <dt>Last successful fetch</dt>
+                    <dt>Last Successful Fetch</dt>
                     <dd>
                       {c.last_success
                         ? new Date(c.last_success).toLocaleString()
-                        : "Not yet"}
+                        : "Not Yet"}
                     </dd>
                   </dl>
                   {user.role === "owner" && (
@@ -3947,10 +3947,10 @@ function SettingsPage({ user, notice }: Props) {
                           run("/connections/" + c.id + "/sync", {})
                         }
                       >
-                        <RefreshCw size={15} /> Sync now
+                        <RefreshCw size={15} /> Sync Now
                       </Button>
                       <Button variant="secondary" onClick={() => setLink(c)}>
-                        Link accounts
+                        Link Accounts
                       </Button>
                       <Button
                         variant="ghost"
@@ -3983,13 +3983,13 @@ function SettingsPage({ user, notice }: Props) {
                     }
                   }}
                 >
-                  <h3>Connect or reconnect SimpleFIN</h3>
+                  <h3>Connect Or Reconnect SimpleFIN</h3>
                   <p className="fine-print">
                     Generate a new setup token at SimpleFIN Bridge. It is
                     claimed once and stored encrypted. Disconnect the old
                     connection before reconnecting.
                   </p>
-                  <Field label="Single-use setup token">
+                  <Field label="Single-Use Setup Token">
                     <input
                       type="password"
                       name="token"
@@ -3997,7 +3997,7 @@ function SettingsPage({ user, notice }: Props) {
                       required
                     />
                   </Field>
-                  <Field label="Requested history start">
+                  <Field label="Requested History Start">
                     <input
                       type="date"
                       name="start"
@@ -4006,7 +4006,7 @@ function SettingsPage({ user, notice }: Props) {
                     />
                   </Field>
                   <Button>
-                    <Link2 size={16} /> Connect securely
+                    <Link2 size={16} /> Connect Securely
                   </Button>
                 </form>
               )}
@@ -4035,11 +4035,11 @@ function SettingsPage({ user, notice }: Props) {
                     if (r) notice("Encrypted backup created: " + r.name);
                   }}
                 >
-                  <Download size={16} /> Create server backup
+                  <Download size={16} /> Create Server Backup
                 </Button>
               )}
               <hr />
-              <h3>Import history</h3>
+              <h3>Import History</h3>
               {!imports.data?.length ? (
                 <p className="muted">No CSV imports yet.</p>
               ) : (
@@ -4064,13 +4064,13 @@ function SettingsPage({ user, notice }: Props) {
                         }
                       }}
                     >
-                      Preview undo
+                    Preview Undo
                     </Button>
                   </div>
                 ))
               )}
               <hr />
-              <h3>Portable exports</h3>
+              <h3>Portable Exports</h3>
               <p className="muted">
                 Use Reports to export any filtered range as CSV. Exports are
                 useful for analysis but are not a replacement for full backups.
@@ -4105,9 +4105,9 @@ function SettingsPage({ user, notice }: Props) {
                   }
                 }}
               >
-                <h3>Your profile</h3>
+                <h3>Your Profile</h3>
                 <div className="form-grid">
-                  <Field label="Your name">
+                  <Field label="Your Name">
                     <input
                       name="name"
                       defaultValue={user.name}
@@ -4115,7 +4115,7 @@ function SettingsPage({ user, notice }: Props) {
                       maxLength={80}
                     />
                   </Field>
-                  <Field label="Sign-in email">
+                  <Field label="Sign-In Email">
                     <input
                       name="email"
                       type="email"
@@ -4123,7 +4123,7 @@ function SettingsPage({ user, notice }: Props) {
                       required
                     />
                   </Field>
-                  <Field label="Current password to confirm profile changes">
+                  <Field label="Current Password To Confirm Profile Changes">
                     <input
                       name="current"
                       type="password"
@@ -4132,7 +4132,7 @@ function SettingsPage({ user, notice }: Props) {
                     />
                   </Field>
                 </div>
-                <Button>Save profile</Button>
+                <Button>Save Profile</Button>
               </form>
               <hr />
               <form
@@ -4150,7 +4150,7 @@ function SettingsPage({ user, notice }: Props) {
                 }}
               >
                 <div className="form-grid">
-                  <Field label="Current password">
+                  <Field label="Current Password">
                     <input
                       type="password"
                       name="current"
@@ -4158,7 +4158,7 @@ function SettingsPage({ user, notice }: Props) {
                       required
                     />
                   </Field>
-                  <Field label="New password (12+ characters)">
+                  <Field label="New Password (12+ Characters)">
                     <input
                       type="password"
                       name="password"
@@ -4168,11 +4168,11 @@ function SettingsPage({ user, notice }: Props) {
                     />
                   </Field>
                 </div>
-                <Button>Change password</Button>
+                <Button>Change Password</Button>
               </form>
               <SessionList notice={notice} />
               <hr />
-              <h3>Recent activity</h3>
+              <h3>Recent Activity</h3>
               <div className="audit-list">
                 {audit.data?.slice(0, 40).map((a: any) => (
                   <div className="audit-row" key={a.id}>
@@ -4239,7 +4239,7 @@ function SettingsPage({ user, notice }: Props) {
                 }
               }}
             >
-              Undo import
+              Undo Import
             </Button>
           </div>
         </Modal>
@@ -4260,11 +4260,11 @@ function SessionList({ notice }: { notice: (s: string) => void }) {
   return (
     <>
       <hr />
-      <h3>Your sessions</h3>
+      <h3>Your Sessions</h3>
       {sessions.data?.map((s: any) => (
         <div className="member-row" key={s.hash}>
           <div>
-            <strong>{s.current ? "This device" : "Another session"}</strong>
+            <strong>{s.current ? "This Device" : "Another Session"}</strong>
             <small>Last active {new Date(s.last_seen).toLocaleString()}</small>
           </div>
           {!s.current && (
@@ -4304,7 +4304,7 @@ function CategoryModal({
     ]),
   ).sort((a, b) => a.localeCompare(b));
   return (
-    <Modal title={c ? "Edit category" : "New category"} onClose={onClose}>
+    <Modal title={c ? "Edit Category" : "New Category"} onClose={onClose}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -4372,7 +4372,7 @@ function CategoryModal({
           </label>
         )}
         <div className="modal-footer">
-          <Button>Save category</Button>
+          <Button>Save Category</Button>
         </div>
       </form>
       {c && !["uncategorized", "income", "transfer"].includes(c.id) && (
@@ -4387,13 +4387,13 @@ function CategoryModal({
             }
           }}
         >
-          <Field label="Merge into another category">
+          <Field label="Merge Into Another Category">
             <select
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
               required
             >
-              <option value="">Choose destination</option>
+              <option value="">Choose Destination</option>
               {meta.data?.categories
                 .filter(
                   (x: Category) =>
@@ -4412,7 +4412,7 @@ function CategoryModal({
             first.
           </p>
           <Button variant="secondary" disabled={!destination}>
-            Merge category
+            Merge Category
           </Button>
         </form>
       )}
@@ -4434,7 +4434,7 @@ function LinkAccounts({
   const [err, setErr] = useState("");
   return (
     <Modal
-      title="Match your accounts"
+      title="Match Your Accounts"
       description="Link each discovered account to an existing account, or create a new local account here."
       onClose={onClose}
     >
@@ -4451,7 +4451,7 @@ function LinkAccounts({
           />
         ))
       ) : (
-        <Empty title="No discovered accounts yet">
+        <Empty title="No Discovered Accounts Yet">
           Run a sync, then return here.
         </Empty>
       )}
@@ -4525,9 +4525,9 @@ function AccountLinkRow({
         <p>Linked to {linked.name}</p>
       ) : (
         <>
-          <Field label="Local account">
+          <Field label="Local Account">
             <select
-              aria-label="Local account"
+              aria-label="Local Account"
               required
               value={selection}
               onChange={(e) => {
@@ -4535,8 +4535,8 @@ function AccountLinkRow({
                 setShared(false);
               }}
             >
-              <option value="">Choose an account</option>
-              <option value="new">Create a new account</option>
+              <option value="">Choose An Account</option>
+              <option value="new">Create A New Account</option>
               {accounts
                 .filter((a: Account) => !a.archived && !a.provider_id)
                 .map((a: Account) => (
@@ -4564,7 +4564,7 @@ function AccountLinkRow({
           )}
           {selection === "new" && (
             <>
-              <Field label="Account name">
+              <Field label="Account Name">
                 <input
                   name="name"
                   defaultValue={remote.name}
@@ -4572,16 +4572,16 @@ function AccountLinkRow({
                   maxLength={80}
                 />
               </Field>
-              <Field label="Account type">
+              <Field label="Account Type">
                 <select
                   name="type"
-                  aria-label="Account type"
+                  aria-label="Account Type"
                   required
                   defaultValue="checking"
                 >
                   <option value="checking">Checking</option>
                   <option value="savings">Savings</option>
-                  <option value="credit_card">Credit card</option>
+                  <option value="credit_card">Credit Card</option>
                 </select>
               </Field>
               <p className="fine-print">
@@ -4601,8 +4601,8 @@ function AccountLinkRow({
             {busy
               ? "Linking…"
               : selection === "new"
-                ? "Create and link"
-                : "Link account"}
+                ? "Create And Link"
+                : "Link Account"}
           </Button>
         </>
       )}

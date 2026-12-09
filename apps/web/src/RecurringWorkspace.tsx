@@ -14,10 +14,10 @@ import type { Schedule } from "../../../packages/recurring/index.ts";
 import { recurringList, scheduleDisplayName } from "./recurringList";
 
 const labels: Record<string, string> = {
-  once: "One time",
+  once: "One Time",
   weekly: "Weekly",
-  biweekly: "Every two weeks",
-  twice_monthly: "Twice monthly",
+  biweekly: "Every Two Weeks",
+  twice_monthly: "Twice Monthly",
   monthly: "Monthly",
   quarterly: "Quarterly",
   yearly: "Yearly",
@@ -38,7 +38,7 @@ function dateLabel(date: string) {
   }).format(new Date(date + "T12:00:00Z"));
 }
 function scheduleLabel(r: Schedule) {
-  return `${labels[r.frequency]}${r.days.length ? ` · day${r.days.length > 1 ? "s" : ""} ${r.days.join(" & ")}` : ""}${r.end_date ? ` · until ${dateLabel(r.end_date)}` : ""}`;
+  return `${labels[r.frequency]}${r.days.length ? ` · Day${r.days.length > 1 ? "s" : ""} ${r.days.join(" & ")}` : ""}${r.end_date ? ` · Until ${dateLabel(r.end_date)}` : ""}`;
 }
 
 export function RecurringWorkspace({
@@ -125,7 +125,7 @@ export function RecurringWorkspace({
         <div>
           <p className="eyebrow">YOUR PLAN, ON A SCHEDULE</p>
           <h1>
-            {view === "calendar" ? "Your money calendar" : "Bills & Income"}
+            {view === "calendar" ? "Your Money Calendar" : "Bills & Income"}
           </h1>
           <p className="muted">
             Expected income, bills and everyday allowances. Plans never create
@@ -144,7 +144,7 @@ export function RecurringWorkspace({
             ) : (
               <CalendarDays size={16} />
             )}{" "}
-            {view === "calendar" ? "Manage recurring items" : "Open calendar"}
+            {view === "calendar" ? "Manage Recurring Items" : "Open Calendar"}
           </Button>
           <Button
             onClick={() => {
@@ -152,7 +152,7 @@ export function RecurringWorkspace({
               setEditing({});
             }}
           >
-            <Plus size={16} /> Add recurring item
+            <Plus size={16} /> Add Recurring Item
           </Button>
         </div>
       </div>
@@ -164,12 +164,12 @@ export function RecurringWorkspace({
               <div className="calendar-month-controls">
                 <button
                   className="icon-btn"
-                  aria-label="Previous calendar month"
+                  aria-label="Previous Calendar Month"
                   onClick={() => setSelectedMonth(shiftMonth(month, -1))}
                 >
                   <ChevronLeft size={18} />
                 </button>
-                <Field label="Calendar month">
+                <Field label="Calendar Month">
                   <input
                     type="month"
                     value={month}
@@ -180,7 +180,7 @@ export function RecurringWorkspace({
                 </Field>
                 <button
                   className="icon-btn"
-                  aria-label="Next calendar month"
+                  aria-label="Next Calendar Month"
                   onClick={() => setSelectedMonth(shiftMonth(month, 1))}
                 >
                   <ChevronRight size={18} />
@@ -190,15 +190,15 @@ export function RecurringWorkspace({
                 variant="ghost"
                 onClick={() => setSelectedMonth(today.slice(0, 7))}
               >
-                This month
+                This Month
               </Button>
-              <Field label="Calendar status">
+              <Field label="Calendar Status">
                 <select
-                  aria-label="Calendar status"
+                  aria-label="Calendar Status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                 >
-                  <option value="all">All statuses</option>
+                  <option value="all">All Statuses</option>
                   {[
                     "upcoming",
                     "due",
@@ -209,18 +209,18 @@ export function RecurringWorkspace({
                     "skipped",
                   ].map((v) => (
                     <option key={v} value={v}>
-                      {v === "paid" ? "Paid / received" : displayLabel(v)}
+                      {v === "paid" ? "Paid / Received" : displayLabel(v)}
                     </option>
                   ))}
                 </select>
               </Field>
-              <Field label="Calendar account">
+              <Field label="Calendar Account">
                 <select
-                  aria-label="Calendar account"
+                  aria-label="Calendar Account"
                   value={account}
                   onChange={(e) => setAccount(e.target.value)}
                 >
-                  <option value="">All accounts</option>
+                  <option value="">All Accounts</option>
                   {meta.data.accounts.map((a: any) => (
                     <option key={a.id} value={a.id}>
                       {a.name}
@@ -231,19 +231,19 @@ export function RecurringWorkspace({
             </div>
             <div className="recurring-summary">
               <div>
-                <small>Scheduled income</small>
+                <small>Scheduled Income</small>
                 <strong>{money(cal.data.totals.income)}</strong>
               </div>
               <div>
-                <small>Expenses & allowances</small>
+                <small>Expenses & Allowances</small>
                 <strong>{money(cal.data.totals.expenses)}</strong>
               </div>
               <div>
-                <small>Transfers (outside budget)</small>
+                <small>Transfers (Outside Budget)</small>
                 <strong>{money(cal.data.totals.transfers)}</strong>
               </div>
               <div>
-                <small>Unmatched outgoing payments</small>
+                <small>Unmatched Outgoing Payments</small>
                 <strong>{money(cal.data.totals.outstanding)}</strong>
               </div>
             </div>
@@ -255,7 +255,7 @@ export function RecurringWorkspace({
           </section>
           <section
             className="panel money-calendar"
-            aria-label="Scheduled payments calendar"
+            aria-label="Scheduled Payments Calendar"
           >
             <div className="calendar-weekdays" aria-hidden="true">
               {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].map((d) => (
@@ -329,21 +329,21 @@ export function RecurringWorkspace({
           </div>
           <section className="panel recurring-panel">
             <div className="panel-heading">
-              <h2>Your scheduled items</h2>
+              <h2>Your Scheduled Items</h2>
               <div className="filters">
-                <Field label="Find recurring items">
+                <Field label="Find Recurring Items">
                   <input
                     value={filter}
                     onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Search by name"
+                    placeholder="Search By Name"
                   />
                 </Field>
-                <Field label="Show items">
+                <Field label="Show Items">
                   <select
                     value={kindFilter}
                     onChange={(e) => setKindFilter(e.target.value)}
                   >
-                    <option value="">All items</option>
+                    <option value="">All Items</option>
                     <option value="income">Income</option>
                     <option value="bill">Bills</option>
                     <option value="subscription">Subscriptions</option>
@@ -351,22 +351,22 @@ export function RecurringWorkspace({
                     <option value="transfer">Transfers</option>
                   </select>
                 </Field>
-                <Field label="Sort items">
+                <Field label="Sort Items">
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value as typeof sort)}
                   >
                     <option value="name">Name (A–Z)</option>
-                    <option value="due">Next due date</option>
-                    <option value="amount_desc">Amount (high to low)</option>
-                    <option value="amount_asc">Amount (low to high)</option>
+                    <option value="due">Next Due Date</option>
+                    <option value="amount_desc">Amount (High To Low)</option>
+                    <option value="amount_asc">Amount (Low To High)</option>
                     <option value="category">Category (A–Z)</option>
                   </select>
                 </Field>
               </div>
             </div>
             {!recurring.data.length ? (
-              <Empty title="Make room for what's coming">
+              <Empty title="Make Room For What's Coming">
                 Add your first income, bill, subscription, transfer or spending
                 allowance.
               </Empty>
@@ -386,8 +386,8 @@ export function RecurringWorkspace({
                         {categoryName(r.category_id)} ·{" "}
                         {r.kind[0].toUpperCase() + r.kind.slice(1)}
                         {r.account_id
-                          ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived account"}`
-                          : " · Any account"}
+                          ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived Account"}`
+                          : " · Any Account"}
                       </small>
                     </div>
                     <strong>
@@ -396,7 +396,7 @@ export function RecurringWorkspace({
                     </strong>
                     <div className="recurring-toolbar">
                       <Button variant="ghost" onClick={() => setRecent(r)}>
-                        Recent activity{" "}
+                        Recent Activity{" "}
                         <span className="sr-only">{r.name}</span>
                       </Button>
                       <Button
@@ -440,7 +440,7 @@ export function RecurringWorkspace({
           <section className="panel recurring-panel">
             <div className="panel-heading">
               <div>
-                <h2>Suggested from your transactions</h2>
+                <h2>Suggested From Your Transactions</h2>
                 <p>
                   Local pattern analysis of posted history; refreshed as imports
                   change. Nothing is added without your review.
@@ -451,7 +451,7 @@ export function RecurringWorkspace({
                 disabled={busy}
                 onClick={() => void action("/recurring/suggestions/reset", {})}
               >
-                Restore dismissed
+                Restore Dismissed
               </Button>
             </div>
             {suggestions.error && <Alert>{suggestions.error.message}</Alert>}
@@ -474,7 +474,7 @@ export function RecurringWorkspace({
                           setEditing({ ...r, id: undefined, revision: 0 });
                         }}
                       >
-                        Review suggestion
+                        Review Suggestion
                         <span className="sr-only"> {r.name}</span>
                       </Button>
                       <Button
@@ -529,7 +529,7 @@ export function RecurringWorkspace({
       )}
       {linking && (
         <Modal
-          title="Link suggestion to a plan"
+          title="Link Suggestion To A Plan"
           description={`Connect ${linking.name} to an existing Bills & Income entry.`}
           onClose={() => {
             if (!busy) setLinking(null);
@@ -542,12 +542,12 @@ export function RecurringWorkspace({
             matching still requires the exact amount and a unique transaction
             near the due date.
           </p>
-          <Field label="Existing plan">
+          <Field label="Existing Plan">
             <select
               value={linkTarget}
               onChange={(e) => setLinkTarget(e.target.value)}
             >
-              <option value="">Choose a plan</option>
+              <option value="">Choose A Plan</option>
               {recurring.data
                 .filter(
                   (r: Schedule) =>
@@ -590,7 +590,7 @@ export function RecurringWorkspace({
                   setLinking(null);
               }}
             >
-              Link suggestion
+              Link Suggestion
             </Button>
           </div>
         </Modal>
@@ -634,7 +634,7 @@ export function RecurringWorkspace({
                   setDeleting(null);
               }}
             >
-              {busy ? "Deleting…" : "Delete recurring plan"}
+              {busy ? "Deleting…" : "Delete Recurring Plan"}
             </Button>
           </div>
         </Modal>
@@ -698,7 +698,7 @@ export function ScheduleEditor({
         : 0;
   return (
     <Modal
-      title={item.id ? "Edit recurring item" : "New recurring item"}
+      title={item.id ? "Edit Recurring Item" : "New Recurring Item"}
       description="Saving includes scheduled occurrences in this month's plan, starting on the date you choose. No payment is initiated."
       onClose={onClose}
       wide
@@ -730,7 +730,7 @@ export function ScheduleEditor({
         }}
       >
         {error && <Alert>{error}</Alert>}
-        <Field label="Recurring item name">
+        <Field label="Recurring Item Name">
           <input
             name="name"
             defaultValue={item.name}
@@ -739,20 +739,20 @@ export function ScheduleEditor({
           />
         </Field>
         <div className="form-grid">
-          <Field label="Owner (optional)">
+          <Field label="Owner (Optional)">
             <select
               name="owner"
-              aria-label="Owner (optional)"
+              aria-label="Owner (Optional)"
               defaultValue={item.owner || ""}
             >
-              <option value="">No owner</option>
+              <option value="">No Owner</option>
               <option value="Alex">Alex</option>
               <option value="Laura">Laura</option>
             </select>
           </Field>
-          <Field label="Recurring item type">
+          <Field label="Recurring Item Type">
             <select
-              aria-label="Recurring item type"
+              aria-label="Recurring Item Type"
               value={kind}
               onChange={(e) => setKind(e.target.value as Schedule["kind"])}
             >
@@ -765,7 +765,7 @@ export function ScheduleEditor({
               )}
             </select>
           </Field>
-          <Field label="Amount per occurrence (USD)">
+          <Field label="Amount Per Occurrence (USD)">
             <input
               name="amount"
               type="number"
@@ -778,11 +778,11 @@ export function ScheduleEditor({
               required
             />
           </Field>
-          <Field label="Recurring category">
+          <Field label="Recurring Category">
             <select
               key={kind}
               name="category"
-              aria-label="Recurring category"
+              aria-label="Recurring Category"
               defaultValue={
                 categories.some((c: any) => c.id === item.category_id)
                   ? item.category_id
@@ -791,7 +791,7 @@ export function ScheduleEditor({
               required
             >
               <option value="" disabled>
-                Select a category
+                Select A Category
               </option>
               {Array.from(
                 new Set<string>(categories.map((c: any) => c.group_name)),
@@ -811,18 +811,18 @@ export function ScheduleEditor({
             </select>
           </Field>
           <Field
-            label={kind === "transfer" ? "Paying account" : "Matching account"}
+            label={kind === "transfer" ? "Paying Account" : "Matching Account"}
           >
             <select
               name="account"
               aria-label={
-                kind === "transfer" ? "Paying account" : "Matching account"
+                kind === "transfer" ? "Paying Account" : "Matching Account"
               }
               defaultValue={item.account_id || ""}
               required={kind === "transfer"}
             >
               <option value="">
-                {kind === "transfer" ? "Select paying account" : "Any account"}
+                {kind === "transfer" ? "Select Paying Account" : "Any Account"}
               </option>
               {meta.accounts
                 .filter((a: any) => !a.archived)
@@ -849,7 +849,7 @@ export function ScheduleEditor({
             </select>
           </Field>
           <Field
-            label="Start date"
+            label="Start Date"
             hint="Backdate this to include earlier occurrences in the current month's plan."
           >
             <input
@@ -862,7 +862,7 @@ export function ScheduleEditor({
           {Array.from({ length: dayCount }, (_, i) => (
             <Field
               key={frequency + i}
-              label={dayCount === 2 ? `Day of month ${i + 1}` : "Day of month"}
+              label={dayCount === 2 ? `Day Of Month ${i + 1}` : "Day Of Month"}
             >
               <input
                 name={"day" + i}
@@ -877,7 +877,7 @@ export function ScheduleEditor({
             </Field>
           ))}
           {frequency !== "once" && (
-            <Field label="End date (optional)">
+            <Field label="End Date (Optional)">
               <input
                 name="end"
                 type="date"
@@ -904,7 +904,7 @@ export function ScheduleEditor({
         {kind !== "allowance" && (
           <>
             <Field
-              label="Merchant to match (optional)"
+              label="Merchant To Match (Optional)"
               hint="Leave blank to match the item name. Automatic matches require an exact amount and a unique transaction within three days."
             >
               <input
@@ -942,7 +942,7 @@ export function ScheduleEditor({
             allocations will not be reduced automatically.
           </p>
         )}
-        <Button disabled={busy}>Save recurring plan</Button>
+        <Button disabled={busy}>Save Recurring Plan</Button>
       </form>
     </Modal>
   );
@@ -997,8 +997,8 @@ function OccurrenceEditor({
             <div>
               <strong>
                 {o.match_source === "automatic"
-                  ? "Automatically matched"
-                  : "Manually matched"}
+                  ? "Automatically Matched"
+                  : "Manually Matched"}
               </strong>
               <p>
                 {o.transaction.merchant} · {dateLabel(o.transaction.date)} ·{" "}
@@ -1018,10 +1018,10 @@ function OccurrenceEditor({
             another transaction or restore automatic matching.
           </Alert>
         )}
-        <Field label="Expected date">
+        <Field label="Expected Date">
           <input name="date" type="date" defaultValue={o.date} required />
         </Field>
-        <Field label="Expected amount (USD)">
+        <Field label="Expected Amount (USD)">
           <input
             name="amount"
             type="number"
@@ -1038,32 +1038,32 @@ function OccurrenceEditor({
             checked={skipped}
             onChange={(e) => setSkipped(e.target.checked)}
           />{" "}
-          Skip this occurrence
+            Skip This Occurrence
         </label>
         {o.kind !== "allowance" && !skipped && (
           <>
-            <Field label="Transaction matching">
+            <Field label="Transaction Matching">
               <select
-                aria-label="Transaction matching"
+                aria-label="Transaction Matching"
                 value={mode}
                 onChange={(e) => setMode(e.target.value)}
               >
-                <option value="auto">Automatic matching</option>
-                <option value="manual">Choose transaction</option>
+                <option value="auto">Automatic Matching</option>
+                <option value="manual">Choose Transaction</option>
                 <option value="none">
                   Leave unmatched (disable automatic matching)
                 </option>
               </select>
             </Field>
             {mode === "manual" && (
-              <Field label="Matching transaction">
+              <Field label="Matching Transaction">
                 <select
                   name="transaction"
-                  aria-label="Matching transaction"
+                  aria-label="Matching Transaction"
                   defaultValue={o.transaction?.id || ""}
                   required
                 >
-                  <option value="">Select a transaction</option>
+                  <option value="">Select A Transaction</option>
                   {o.candidates.map((t: any) => (
                     <option key={t.id} value={t.id}>
                       {t.date} · {t.merchant} · {money(t.amount)} ·{" "}
@@ -1082,7 +1082,7 @@ function OccurrenceEditor({
           </>
         )}
         <div className="recurring-toolbar">
-          <Button disabled={busy}>Save occurrence</Button>
+          <Button disabled={busy}>Save Occurrence</Button>
           {o.transaction && (
             <Button
               type="button"
@@ -1099,7 +1099,7 @@ function OccurrenceEditor({
                 })
               }
             >
-              Unlink transaction
+              Unlink Transaction
             </Button>
           )}
         </div>
@@ -1125,7 +1125,7 @@ function RecentActivity({
   );
   return (
     <Modal
-      title={`Recent activity · ${item.name}`}
+      title={`Recent Activity · ${item.name}`}
       description="Confirmed matches from the rolling past three months. Unmatched transactions are not shown."
       onClose={onClose}
     >
@@ -1145,8 +1145,8 @@ function RecentActivity({
                   {dateLabel(t.date)} · {t.merchant} · {money(t.amount)} ·{" "}
                   {displayLabel(t.status)} ·{" "}
                   {t.match_source === "manual"
-                    ? "Manually linked"
-                    : "Automatically matched"}
+                    ? "Manually Linked"
+                    : "Automatically Matched"}
                 </li>
               ))}
             </ul>

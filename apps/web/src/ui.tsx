@@ -42,7 +42,7 @@ export function Modal({
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
-              <button className="icon-btn" aria-label="Close dialog">
+              <button className="icon-btn" aria-label="Close Dialog">
                 <X size={20} />
               </button>
             </Dialog.Close>

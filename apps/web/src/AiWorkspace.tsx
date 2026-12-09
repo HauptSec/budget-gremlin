@@ -87,7 +87,7 @@ export function AiWorkspace({
           {cfg.daily_calls_used} / {cfg.daily_calls} requests today
         </span>
       </div>
-      <div className="row wrap ai-tabs" role="group" aria-label="AI sections">
+      <div className="row wrap ai-tabs" role="group" aria-label="AI Sections">
         {["chat", "tasks", "memory", "recurring", "settings"].map((t) => (
           <Button
             key={t}
@@ -107,7 +107,7 @@ export function AiWorkspace({
       )}
       {tab !== "settings" && tab !== "memory" && (
         <div className="form-grid">
-          <Field label="Context month">
+          <Field label="Context Month">
             <input
               type="month"
               value={month}
@@ -117,12 +117,12 @@ export function AiWorkspace({
               }}
             />
           </Field>
-          <Field label="Optional merchant filter">
+          <Field label="Optional Merchant Filter">
             <input
               value={merchant}
               maxLength={120}
               onChange={(e) => setMerchant(e.target.value)}
-              placeholder="Narrow chat and review context"
+              placeholder="Narrow Chat And Review Context"
             />
           </Field>
         </div>
@@ -162,7 +162,7 @@ export function AiWorkspace({
               void task("chat");
             }}
           >
-            <Field label="Message to Budget Gremlin">
+            <Field label="Message To Budget Gremlin">
               <textarea
                 rows={3}
                 maxLength={1500}
@@ -174,7 +174,7 @@ export function AiWorkspace({
             </Field>
             <div className="row wrap">
               <Button disabled={busy || !cfg.enabled || !message.trim()}>
-                {busy ? "Thinking…" : "Send message"}
+                {busy ? "Thinking…" : "Send Message"}
               </Button>
               <Button
                 type="button"
@@ -185,7 +185,7 @@ export function AiWorkspace({
                   void action("/ai/chat", undefined, "DELETE");
                 }}
               >
-                Clear conversation
+                Clear Conversation
               </Button>
             </div>
           </form>
@@ -196,22 +196,22 @@ export function AiWorkspace({
           {[
             [
               "categorize",
-              "Categorize uncategorized",
+              "Categorize Uncategorized",
               "Local rules and your learned merchant mappings first. Up to 25 remaining transactions per API call. Only ≥95% confidence is applied; manual edits and splits are preserved.",
             ],
             [
               "review",
-              "AI review scan",
+              "AI Review Scan",
               "Inspect up to 40 transactions in the selected month and add specific reasons to Needs review.",
             ],
             [
               "summary",
-              "Monthly briefing",
+              "Monthly Briefing",
               "Explain exact local totals and the sampled transactions, with no changes to your budget.",
             ],
             [
               "recurring",
-              "Find recurring items",
+              "Find Recurring Items",
               "Detect possible monthly bills and income locally, at no API cost. Review suggestions before saving.",
             ],
           ].map(([id, title, description]) => (
@@ -223,12 +223,12 @@ export function AiWorkspace({
                 disabled={busy || (!cfg.enabled && id !== "recurring")}
                 onClick={() => void task(id)}
               >
-                {busy ? "Working…" : "Run task"}
+                {busy ? "Working…" : "Run Task"}
               </Button>
             </article>
           ))}
           <article className="panel">
-            <h3>Local review checks</h3>
+            <h3>Local Review Checks</h3>
             <p>
               Flag unusual merchant amounts and large first-observed payments.
               No API call. These are review cues, not fraud determinations.
@@ -244,7 +244,7 @@ export function AiWorkspace({
                   );
               }}
             >
-              Run free checks
+              Run Free Checks
             </Button>
           </article>
         </div>
@@ -256,7 +256,7 @@ export function AiWorkspace({
       )}
       {!!proposals.data?.length && (
         <section className="ai-proposals">
-          <h2>Review proposed changes</h2>
+          <h2>Review Proposed Changes</h2>
           <p className="muted">
             Only changes listed here will be applied. Proposals expire after 24
             hours and reject changes if the underlying data has moved on.
@@ -267,8 +267,8 @@ export function AiWorkspace({
                 {p.kind === "budget"
                   ? `Budget · ${p.after.month}`
                   : p.kind === "recurring"
-                    ? "Monthly recurring item"
-                    : "Remember this preference"}
+                    ? "Monthly Recurring Item"
+                    : "Remember This Preference"}
               </h3>
               <ProposalDetails p={p} categories={meta.data.categories} />
               <div className="row wrap">
@@ -279,7 +279,7 @@ export function AiWorkspace({
                   }
                 >
                   <Check size={16} />
-                  Confirm change
+                    Confirm Change
                 </Button>
                 <Button
                   variant="ghost"
@@ -307,7 +307,7 @@ export function AiWorkspace({
       )}
       {tab === "recurring" && (
         <>
-          <h2>Bills, subscriptions & income</h2>
+          <h2>Bills, Subscriptions & Income</h2>
           <p className="muted">
             Quick monthly planning records. Saving now includes these in the
             current budget. Use Bills & Income for other frequencies, dates,
@@ -319,7 +319,7 @@ export function AiWorkspace({
             disabled={busy}
             onClick={() => void action("/ai/recurring-budget", { month })}
           >
-            Propose budget from recurring items
+            Propose Budget From Recurring Items
           </Button>
           <div className="ai-recurring-list">
             {recurring.data
@@ -430,7 +430,7 @@ function ProposalDetails({ p, categories }: any) {
         </thead>
         <tbody>
           <tr>
-            <td>Expected income</td>
+            <td>Expected Income</td>
             <td>{money(p.before?.expected_income || 0)}</td>
             <td>{money(p.after.expected_income)}</td>
           </tr>
@@ -480,7 +480,7 @@ function AiSettings({ cfg, busy, save }: any) {
         if (result) form.reset();
       }}
     >
-      <h2>OpenAI settings</h2>
+      <h2>OpenAI Settings</h2>
       <label className="check-label">
         <input type="checkbox" name="enabled" defaultChecked={cfg.enabled} />
         Enable OpenAI
@@ -488,8 +488,8 @@ function AiSettings({ cfg, busy, save }: any) {
       <Field
         label={
           cfg.key_configured
-            ? "Replace API key (leave blank to keep)"
-            : "OpenAI API key"
+            ? "Replace API Key (Leave Blank To Keep)"
+            : "OpenAI API Key"
         }
       >
         <input type="password" name="key" autoComplete="off" maxLength={500} />
@@ -498,7 +498,7 @@ function AiSettings({ cfg, busy, save }: any) {
         Stored encrypted on the server. Never returned to this browser.
       </p>
       <div className="form-grid">
-        <Field label="Monthly spending cap (USD)">
+        <Field label="Monthly Spending Cap (USD)">
           <input
             type="number"
             name="cap"
@@ -509,7 +509,7 @@ function AiSettings({ cfg, busy, save }: any) {
             defaultValue={cfg.monthly_cap_cents / 100}
           />
         </Field>
-        <Field label="Daily request limit">
+        <Field label="Daily Request Limit">
           <input
             type="number"
             name="calls"
@@ -541,7 +541,7 @@ function AiSettings({ cfg, busy, save }: any) {
         <input type="checkbox" name="remove" />
         Remove stored key (also uncheck Enable OpenAI)
       </label>
-      <Button disabled={busy}>Save AI settings</Button>
+      <Button disabled={busy}>Save AI Settings</Button>
     </form>
   );
 }
@@ -551,14 +551,14 @@ function MemoryEditor({ memory, categories, owner, busy, save }: any) {
   return (
     <section>
       <h2>
-        <BookOpen size={20} /> Local learning memory
+        <BookOpen size={20} /> Local Learning Memory
       </h2>
       <p className="muted">
         Your confirmed preferences and recent manual merchant corrections.
         Memory is data, never executable instructions. The private JSON file is
         mirrored in encrypted database backups; use this editor to change it.
       </p>
-      <Field label="Household budgeting preferences">
+      <Field label="Household Budgeting Preferences">
         <textarea
           rows={5}
           maxLength={3000}
@@ -567,7 +567,7 @@ function MemoryEditor({ memory, categories, owner, busy, save }: any) {
           onChange={(e) => setNotes(e.target.value)}
         />
       </Field>
-      <h3>Learned merchant mappings</h3>
+      <h3>Learned Merchant Mappings</h3>
       {examples.map((e: any, i: number) => (
         <div className="row" key={e.merchant}>
           <span>
@@ -598,7 +598,7 @@ function MemoryEditor({ memory, categories, owner, busy, save }: any) {
           disabled={busy}
           onClick={() => void save({ ...memory, notes, examples })}
         >
-          Save memory
+          Save Memory
         </Button>
       )}
     </section>
@@ -624,19 +624,19 @@ function RecurringEditor({ categories, busy, save }: any) {
         if (r) form.reset();
       }}
     >
-      <h3>Add a monthly planning item</h3>
-      <Field label="Item name">
+      <h3>Add A Monthly Planning Item</h3>
+      <Field label="Item Name">
         <input name="name" required maxLength={100} />
       </Field>
       <div className="form-grid">
-        <Field label="Item type">
-          <select name="kind" aria-label="Item type">
+        <Field label="Item Type">
+          <select name="kind" aria-label="Item Type">
             <option value="bill">Bill</option>
             <option value="subscription">Subscription</option>
             <option value="income">Income</option>
           </select>
         </Field>
-        <Field label="Monthly amount (USD)">
+        <Field label="Monthly Amount (USD)">
           <input
             name="amount"
             type="number"
@@ -646,8 +646,8 @@ function RecurringEditor({ categories, busy, save }: any) {
             required
           />
         </Field>
-        <Field label="Planning category">
-          <select name="category" aria-label="Planning category" required>
+        <Field label="Planning Category">
+          <select name="category" aria-label="Planning Category" required>
             {categories
               .filter((c: any) => !c.archived && c.kind !== "transfer")
               .map((c: any) => (
@@ -657,7 +657,7 @@ function RecurringEditor({ categories, busy, save }: any) {
               ))}
           </select>
         </Field>
-        <Field label="Day of month">
+        <Field label="Day Of Month">
           <input
             type="number"
             name="day"
@@ -668,7 +668,7 @@ function RecurringEditor({ categories, busy, save }: any) {
           />
         </Field>
       </div>
-      <Button disabled={busy}>Save recurring item</Button>
+      <Button disabled={busy}>Save Recurring Item</Button>
     </form>
   );
 }

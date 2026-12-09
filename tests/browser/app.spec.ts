@@ -2,11 +2,11 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 async function login(page: any) {
   await page.goto("/");
-  await page.getByLabel("Email address").fill("demo@budgetgremlin.local");
+  await page.getByLabel("Email Address").fill("demo@budgetgremlin.local");
   await page
     .getByLabel("Password", { exact: true })
     .fill("gremlin-test-password");
-  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("button", { name: "Sign In", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "A little clearer, Demo." }),
   ).toBeVisible();
@@ -24,30 +24,30 @@ test("household journey: overview, transactions, create/edit, budget, report dri
     page.getByRole("heading", { name: "Transactions", exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Add transaction", exact: true })
+    .getByRole("button", { name: "Add Transaction", exact: true })
     .click();
   await page
     .getByLabel("Merchant", { exact: true })
     .fill("Browser fixture coffee");
   await page.getByLabel("Amount", { exact: true }).fill("-12.34");
   await page.getByLabel("Category 1", { exact: true }).selectOption("dining");
-  await page.getByRole("button", { name: "Save transaction" }).click();
+  await page.getByRole("button", { name: "Save Transaction" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByLabel("Search transactions").fill("Browser fixture");
+  await page.getByLabel("Search Transactions").fill("Browser fixture");
   await expect(
     page.getByRole("button", { name: /Browser fixture coffee/ }),
   ).toBeVisible();
   await page.getByRole("button", { name: /Browser fixture coffee/ }).click();
   await page.getByLabel("Notes").fill("Verified in a real browser");
-  await page.getByRole("button", { name: "Save transaction" }).click();
+  await page.getByRole("button", { name: "Save Transaction" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Budget", exact: true }).click();
   await expect(
-    page.getByRole("heading", { name: "Your category plan" }),
+    page.getByRole("heading", { name: "Your Category Plan" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Edit plan" }).click();
-  await page.getByLabel("Groceries allocation", { exact: true }).fill("700");
-  await page.getByRole("button", { name: "Save monthly plan" }).click();
+  await page.getByRole("button", { name: "Edit Plan" }).click();
+  await page.getByLabel("Groceries Allocation", { exact: true }).fill("700");
+  await page.getByRole("button", { name: "Save Monthly Plan" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Reports", exact: true }).click();
   await expect(
@@ -56,9 +56,9 @@ test("household journey: overview, transactions, create/edit, budget, report dri
   await page.getByRole("button", { name: /^Spending \$/ }).click();
   await expect(page.getByRole("dialog")).toBeVisible();
   await expect(
-    page.getByRole("columnheader", { name: "Exact total" }),
+    page.getByRole("columnheader", { name: "Exact Total" }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.getByRole("button", { name: "Close Dialog" }).click();
   await page.screenshot({
     path: "test-results/reports-desktop.png",
     fullPage: true,
@@ -72,16 +72,16 @@ test("CSV import is previewed and reimport does not duplicate", async ({
   await page.getByRole("button", { name: "Import CSV" }).click();
   const csv =
     "Date,Name,Amount\n2026-09-01,Playwright CSV shop,-25.12\n2026-09-02,Playwright CSV refund,5.00";
-  await page.getByLabel("CSV statement").setInputFiles({
+  await page.getByLabel("CSV Statement").setInputFiles({
     name: "fixture.csv",
     mimeType: "text/csv",
     buffer: Buffer.from(csv),
   });
-  await page.getByRole("button", { name: "Preview mapping" }).click();
+  await page.getByRole("button", { name: "Preview Mapping" }).click();
   await expect(page.getByText("2 valid rows")).toBeVisible();
-  await page.getByRole("button", { name: "Import valid rows" }).click();
+  await page.getByRole("button", { name: "Import Valid Rows" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByLabel("Search transactions").fill("Playwright CSV");
+  await page.getByLabel("Search Transactions").fill("Playwright CSV");
   await expect(
     page.getByRole("button", { name: /Playwright CSV shop/ }),
   ).toBeVisible();
@@ -103,7 +103,7 @@ test("mobile shell and accessibility", async ({ page }) => {
       nodes: v.nodes.map((n) => n.target),
     })),
   ).toEqual([]);
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Open Navigation" }).click();
   await page.getByRole("button", { name: "Transactions", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Transactions", exact: true }),
@@ -115,25 +115,30 @@ test("phone transaction and report controls stay usable at narrow widths", async
 }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await login(page);
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Open Navigation" }).click();
   await page.getByRole("button", { name: "Transactions", exact: true }).click();
-  await expect(page.getByLabel("Search transactions")).toBeVisible();
-  await expect(page.getByLabel("Filter account")).toBeVisible();
-  await expect(page.locator(".transaction-table th:nth-child(6)")).toBeVisible();
+  await expect(page.getByLabel("Search Transactions")).toBeVisible();
+  await expect(page.getByLabel("Filter Account")).toBeVisible();
+  await expect(
+    page.locator(".transaction-table th:nth-child(6)"),
+  ).toBeVisible();
   await expect(page.locator(".transaction-table th:nth-child(4)")).toBeHidden();
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Open Navigation" }).click();
   await page.getByRole("button", { name: "Reports", exact: true }).click();
   expect(
-    await page.locator(".report-table-scroll").first().evaluate((element) =>
-      getComputedStyle(element, "::before").content,
-    ),
+    await page
+      .locator(".report-table-scroll")
+      .first()
+      .evaluate((element) => getComputedStyle(element, "::before").content),
   ).toContain("Swipe to see more columns");
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
-  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("button", { name: "Open Navigation" }).click();
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
-  await expect(page.getByLabel("Calendar month", { exact: true })).toBeVisible();
-  await expect(page.getByLabel("Calendar status")).toBeVisible();
+  await expect(
+    page.getByLabel("Calendar Month", { exact: true }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Calendar Status")).toBeVisible();
   await expect(page.locator("html")).toHaveJSProperty("scrollWidth", 360);
 });
 test("logout protects the ledger and service worker never caches financial API", async ({
@@ -142,7 +147,7 @@ test("logout protects the ledger and service worker never caches financial API",
   await login(page);
   await page.getByRole("button", { name: "Logout" }).click();
   await expect(
-    page.getByRole("button", { name: "Sign in", exact: true }),
+    page.getByRole("button", { name: "Sign In", exact: true }),
   ).toBeVisible();
   const r = await page.request.get("/api/v1/transactions");
   expect(r.status()).toBe(401);
@@ -165,7 +170,7 @@ test("all main screens meet automated contrast/accessibility checks in both them
   const violations: any[] = [];
   for (const theme of ["light", "dark"]) {
     if (theme === "dark")
-      await page.getByRole("button", { name: "Toggle color theme" }).click();
+      await page.getByRole("button", { name: "Toggle Color Theme" }).click();
     for (const name of [
       "Overview",
       "Transactions",
@@ -174,11 +179,11 @@ test("all main screens meet automated contrast/accessibility checks in both them
       "Calendar",
       "Reports",
       "Accounts",
-      "AI assistant",
+      "AI Assistant",
       "Settings",
     ]) {
       await page
-        .getByRole("navigation", { name: "Main navigation" })
+        .getByRole("navigation", { name: "Main Navigation" })
         .getByRole("button", { name, exact: true })
         .click();
       await expect(page.locator("main h1")).toBeVisible();
@@ -206,23 +211,23 @@ test("rule editor, settings and keyboard dialog behavior", async ({ page }) => {
   await page.getByRole("button", { name: "Transactions", exact: true }).click();
   await page.getByRole("button", { name: "Rules", exact: true }).click();
   await page
-    .getByLabel("Rule name", { exact: true })
+    .getByLabel("Rule Name", { exact: true })
     .fill("Browser grocery rule");
-  await page.getByLabel("Condition 1 value").fill("Market");
-  await page.getByLabel("Assign category").selectOption("groceries");
-  await page.getByRole("button", { name: "Save rule", exact: true }).click();
+  await page.getByLabel("Condition 1 Value").fill("Market");
+  await page.getByLabel("Assign Category").selectOption("groceries");
+  await page.getByRole("button", { name: "Save Rule", exact: true }).click();
   await expect(
     page.getByText("Browser grocery rule", { exact: true }),
   ).toBeVisible();
-  await page.getByRole("button", { name: "Preview existing matches" }).click();
+  await page.getByRole("button", { name: "Preview Existing Matches" }).click();
   await expect(
-    page.getByRole("button", { name: "Apply preview" }),
+    page.getByRole("button", { name: "Apply Preview" }),
   ).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
-  await page.getByLabel("Household name").fill("Browser household");
-  await page.getByRole("button", { name: "Save preferences" }).click();
+  await page.getByLabel("Household Name").fill("Browser household");
+  await page.getByRole("button", { name: "Save Preferences" }).click();
   await expect(page.getByRole("status")).toContainText("Changes saved");
   await expect(page.locator(".sidebar .workspace")).toHaveCount(0);
   await expect(page.locator(".sidebar .workspace-avatar")).toHaveCount(0);
@@ -239,9 +244,9 @@ test("360px layouts and vector app icons", async ({ page }) => {
     "Accounts",
     "Settings",
   ]) {
-    await page.getByRole("button", { name: "Open navigation" }).click();
+    await page.getByRole("button", { name: "Open Navigation" }).click();
     await page
-      .getByRole("navigation", { name: "Main navigation" })
+      .getByRole("navigation", { name: "Main Navigation" })
       .getByRole("button", { name, exact: true })
       .click();
     await expect(page.locator("main h1")).toBeVisible();
@@ -284,20 +289,20 @@ test("first-time bank linking offers creation instead of submitting a null accou
   await page.reload();
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await page
-    .getByRole("button", { name: "Bank connections", exact: true })
+    .getByRole("button", { name: "Bank Connections", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Link accounts", exact: true })
+    .getByRole("button", { name: "Link Accounts", exact: true })
     .click();
   await expect(
-    page.getByRole("button", { name: "Link account", exact: true }),
+    page.getByRole("button", { name: "Link Account", exact: true }),
   ).toBeDisabled();
-  await page.getByLabel("Local account", { exact: true }).selectOption("new");
+  await page.getByLabel("Local Account", { exact: true }).selectOption("new");
   await page
-    .getByLabel("Account type", { exact: true })
+    .getByLabel("Account Type", { exact: true })
     .selectOption("savings");
   await page
-    .getByRole("button", { name: "Create and link", exact: true })
+    .getByRole("button", { name: "Create And Link", exact: true })
     .click();
   await expect.poll(() => linked).toBe(true);
 });
@@ -306,46 +311,46 @@ test("AI workspace supports local memory and confirmed recurring budget proposal
   page,
 }) => {
   await login(page);
-  await page.getByRole("button", { name: "AI assistant", exact: true }).click();
+  await page.getByRole("button", { name: "AI Assistant", exact: true }).click();
   await expect(
     page.getByRole("heading", { name: "Meet your money gremlin." }),
   ).toBeVisible();
   await page.getByRole("button", { name: "Memory", exact: true }).click();
   await page
-    .getByLabel("Household budgeting preferences")
+    .getByLabel("Household Budgeting Preferences")
     .fill("Prefer a separate grocery budget.");
-  await page.getByRole("button", { name: "Save memory", exact: true }).click();
+  await page.getByRole("button", { name: "Save Memory", exact: true }).click();
   await page.reload();
   await page.getByRole("button", { name: "Memory", exact: true }).click();
-  await expect(page.getByLabel("Household budgeting preferences")).toHaveValue(
+  await expect(page.getByLabel("Household Budgeting Preferences")).toHaveValue(
     "Prefer a separate grocery budget.",
   );
   await page.getByRole("button", { name: "Recurring", exact: true }).click();
-  await page.getByLabel("Item name").fill("Test monthly rent");
-  await page.getByLabel("Monthly amount (USD)").fill("1200");
+  await page.getByLabel("Item Name").fill("Test monthly rent");
+  await page.getByLabel("Monthly Amount (USD)").fill("1200");
   await page
-    .getByLabel("Planning category", { exact: true })
+    .getByLabel("Planning Category", { exact: true })
     .selectOption("housing");
   await page
-    .getByRole("button", { name: "Save recurring item", exact: true })
+    .getByRole("button", { name: "Save Recurring Item", exact: true })
     .click();
   await expect(
     page.getByText("Test monthly rent", { exact: true }),
   ).toBeVisible();
   await page
     .getByRole("button", {
-      name: "Propose budget from recurring items",
+      name: "Propose Budget From Recurring Items",
       exact: true,
     })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Review proposed changes" }),
+    page.getByRole("heading", { name: "Review Proposed Changes" }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Confirm change", exact: true })
+    .getByRole("button", { name: "Confirm Change", exact: true })
     .click();
   await expect(
-    page.getByRole("heading", { name: "Review proposed changes" }),
+    page.getByRole("heading", { name: "Review Proposed Changes" }),
   ).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("body")).toHaveJSProperty("scrollWidth", 390);
@@ -365,21 +370,21 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
     .getByRole("button", { name: "Bills & Income", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Add recurring item", exact: true })
+    .getByRole("button", { name: "Add Recurring Item", exact: true })
     .click();
   await page
-    .getByLabel("Recurring item name", { exact: true })
+    .getByLabel("Recurring Item Name", { exact: true })
     .fill("Calendar fixture utility");
   await page
-    .getByLabel("Amount per occurrence (USD)", { exact: true })
+    .getByLabel("Amount Per Occurrence (USD)", { exact: true })
     .fill("500");
   await page
-    .getByLabel("Recurring category", { exact: true })
+    .getByLabel("Recurring Category", { exact: true })
     .selectOption("utilities");
-  await page.getByLabel("Start date", { exact: false }).fill(current + "-01");
-  await page.getByLabel("Day of month", { exact: true }).fill("1");
+  await page.getByLabel("Start Date", { exact: false }).fill(current + "-01");
+  await page.getByLabel("Day Of Month", { exact: true }).fill("1");
   await page
-    .getByRole("button", { name: "Save recurring plan", exact: true })
+    .getByRole("button", { name: "Save Recurring Plan", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   const budget = await (
@@ -402,33 +407,33 @@ test("bills and income populate budgets and calendar supports matching, unlinkin
   });
   expect(created.ok()).toBeTruthy();
   await page
-    .getByRole("button", { name: "Recent activity Calendar fixture utility" })
+    .getByRole("button", { name: "Recent Activity Calendar fixture utility" })
     .click();
   await expect(
     page.getByRole("heading", {
-      name: "Recent activity · Calendar fixture utility",
+      name: "Recent Activity · Calendar fixture utility",
     }),
   ).toBeVisible();
-  await expect(page.getByRole("dialog")).toContainText("Automatically matched");
-  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Automatically Matched");
+  await page.getByRole("button", { name: "Close Dialog" }).click();
   await page.getByRole("button", { name: "Calendar", exact: true }).click();
   await page
     .getByRole("button", { name: /Calendar fixture utility.*Paid/ })
     .click();
   await expect(
-    page.getByText("Automatically matched", { exact: true }),
+    page.getByText("Automatically Matched", { exact: true }),
   ).toBeVisible();
   await page
-    .getByRole("button", { name: "Unlink transaction", exact: true })
+    .getByRole("button", { name: "Unlink Transaction", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("button", { name: /Calendar fixture utility/ }).click();
   await expect(
-    page.getByLabel("Transaction matching", { exact: true }),
+    page.getByLabel("Transaction Matching", { exact: true }),
   ).toHaveValue("none");
-  await page.getByLabel("Skip this occurrence").check();
+  await page.getByLabel("Skip This Occurrence").check();
   await page
-    .getByRole("button", { name: "Save occurrence", exact: true })
+    .getByRole("button", { name: "Save Occurrence", exact: true })
     .click();
   await expect(
     page.getByRole("button", { name: /Calendar fixture utility.*Skipped/ }),
@@ -458,36 +463,36 @@ test("income filters and creating a recurring plan from transaction details", as
   await login(page);
   await page.getByRole("button", { name: "Transactions", exact: true }).click();
   await page
-    .getByRole("button", { name: "Add transaction", exact: true })
+    .getByRole("button", { name: "Add Transaction", exact: true })
     .click();
   await page
     .getByLabel("Merchant", { exact: true })
     .fill("Recurring salary fixture");
   await page.getByLabel("Amount", { exact: true }).fill("1250.00");
   await page.getByLabel("Category 1", { exact: true }).selectOption("income");
-  await page.getByRole("button", { name: "Save transaction" }).click();
+  await page.getByRole("button", { name: "Save Transaction" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByLabel("Search transactions").fill("Recurring salary fixture");
-  await page.getByLabel("Filter money flow").selectOption("out");
-  await expect(page.getByText("Nothing here just yet")).toBeVisible();
-  await page.getByLabel("Filter money flow").selectOption("income");
+  await page.getByLabel("Search Transactions").fill("Recurring salary fixture");
+  await page.getByLabel("Filter Money Flow").selectOption("out");
+  await expect(page.getByText("Nothing Here Just Yet")).toBeVisible();
+  await page.getByLabel("Filter Money Flow").selectOption("income");
   await page.getByRole("button", { name: /Recurring salary fixture/ }).click();
   await page
-    .getByRole("button", { name: "Add to bills and income", exact: true })
+    .getByRole("button", { name: "Add To Bills And Income", exact: true })
     .click();
-  await expect(page.getByLabel("Recurring item name")).toHaveValue(
+  await expect(page.getByLabel("Recurring Item Name")).toHaveValue(
     "Recurring salary fixture",
   );
-  await expect(page.getByLabel("Recurring item type")).toHaveValue("income");
+  await expect(page.getByLabel("Recurring Item Type")).toHaveValue("income");
   await expect(
-    page.getByLabel("Amount per occurrence (USD)", { exact: true }),
+    page.getByLabel("Amount Per Occurrence (USD)", { exact: true }),
   ).toHaveValue("1250");
   await expect(
-    page.getByLabel("Recurring category", { exact: true }),
+    page.getByLabel("Recurring Category", { exact: true }),
   ).toHaveValue("income");
   await page.getByLabel("Frequency", { exact: true }).selectOption("biweekly");
   await page
-    .getByRole("button", { name: "Save recurring plan", exact: true })
+    .getByRole("button", { name: "Save Recurring Plan", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
@@ -509,8 +514,8 @@ test("income filters and creating a recurring plan from transaction details", as
   await row
     .getByRole("button", { name: "Edit Recurring salary fixture", exact: true })
     .click();
-  await expect(page.getByLabel(/^Start date/)).toBeVisible();
-  await page.getByRole("button", { name: "Close dialog" }).click();
+  await expect(page.getByLabel(/^Start Date/)).toBeVisible();
+  await page.getByRole("button", { name: "Close Dialog" }).click();
   await row
     .getByRole("button", {
       name: "Delete Recurring salary fixture",
@@ -526,7 +531,7 @@ test("income filters and creating a recurring plan from transaction details", as
     })
     .click();
   await page
-    .getByRole("button", { name: "Delete recurring plan", exact: true })
+    .getByRole("button", { name: "Delete Recurring Plan", exact: true })
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(row).toHaveCount(0);
@@ -539,7 +544,7 @@ test("archived accounts are hidden by default and can be shown", async ({
   await page.getByRole("button", { name: "Accounts", exact: true }).click();
   await page.getByRole("button", { name: "Edit Rainy Day Fund" }).click();
   await page.getByLabel("Archive account (keep history)").check();
-  await page.getByRole("button", { name: "Save account" }).click();
+  await page.getByRole("button", { name: "Save Account" }).click();
   await expect(
     page.getByRole("button", { name: "Edit Rainy Day Fund" }),
   ).toHaveCount(0);
@@ -556,11 +561,11 @@ test("PWA remains installable through the browser without in-app prompt", async 
   await expect(page.locator(".topbar")).toHaveCount(0);
   await expect(page.locator(".main-wrap > footer")).toHaveCount(0);
   await expect(page.getByText("Small habits. Big difference.")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(
+  await expect(page.getByRole("button", { name: "Install App" })).toHaveCount(
     0,
   );
   await expect(
-    page.getByRole("button", { name: "Toggle color theme" }),
+    page.getByRole("button", { name: "Toggle Color Theme" }),
   ).toBeVisible();
   const logout = page.getByRole("button", { name: "Logout" });
   await expect(logout).toHaveAttribute("data-tooltip", "Logout");
@@ -637,14 +642,14 @@ test("bills and income list filters and sorts without the top-right privacy badg
     .locator(".recurring-row h3")
     .filter({ hasText: /^(A paycheck fixture|Z rent fixture)/ });
   await expect(names).toHaveText([/^A paycheck fixture/, /^Z rent fixture/]);
-  await page.getByLabel("Show items").selectOption("bill");
+  await page.getByLabel("Show Items").selectOption("bill");
   await expect(names).toHaveText([/^Z rent fixture/]);
-  await page.getByLabel("Show items").selectOption("");
-  await page.getByLabel("Sort items").selectOption("due");
+  await page.getByLabel("Show Items").selectOption("");
+  await page.getByLabel("Sort Items").selectOption("due");
   await expect(names).toHaveText([/^Z rent fixture/, /^A paycheck fixture/]);
-  await page.getByLabel("Sort items").selectOption("amount_asc");
+  await page.getByLabel("Sort Items").selectOption("amount_asc");
   await expect(names).toHaveText([/^A paycheck fixture/, /^Z rent fixture/]);
-  await page.getByLabel("Show items").selectOption("income");
+  await page.getByLabel("Show Items").selectOption("income");
   await expect(names).toHaveText([/^A paycheck fixture/]);
 });
 
@@ -654,12 +659,12 @@ test("profile and household member management are visible in settings", async ({
   await login(page);
   await page.getByRole("button", { name: "Settings", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Members" })).toBeVisible();
-  await expect(page.getByLabel("Invite a household member")).toBeVisible();
-  await page.getByRole("button", { name: "Security & activity" }).click();
+  await expect(page.getByLabel("Invite A Household Member")).toBeVisible();
+  await page.getByRole("button", { name: "Security & Activity" }).click();
   await expect(
-    page.getByRole("heading", { name: "Your profile" }),
+    page.getByRole("heading", { name: "Your Profile" }),
   ).toBeVisible();
-  await expect(page.getByLabel("Sign-in email")).toHaveValue(
+  await expect(page.getByLabel("Sign-In Email")).toHaveValue(
     "demo@budgetgremlin.local",
   );
   await expect(
@@ -675,10 +680,10 @@ test("recurring owner is optional and displayed once beside the name", async ({
     .getByRole("button", { name: "Bills & Income", exact: true })
     .click();
   await page
-    .getByRole("button", { name: "Add recurring item", exact: true })
+    .getByRole("button", { name: "Add Recurring Item", exact: true })
     .click();
   await expect(
-    page.getByLabel("Recurring item type").locator("option").allTextContents(),
+    page.getByLabel("Recurring Item Type").locator("option").allTextContents(),
   ).resolves.toEqual([
     "Bill",
     "Subscription",
@@ -686,28 +691,26 @@ test("recurring owner is optional and displayed once beside the name", async ({
     "Transfer",
     "Allowance",
   ]);
-  await page.getByLabel("Recurring item name").fill("Browser test plan (Alex)");
-  await page.getByLabel("Owner (optional)").selectOption("Alex");
-  await page.getByLabel("Amount per occurrence (USD)").fill("10");
-  await page.getByLabel("Recurring category").selectOption("utilities");
-  await page.getByRole("button", { name: "Save recurring plan" }).click();
+  await page.getByLabel("Recurring Item Name").fill("Browser test plan (Alex)");
+  await page.getByLabel("Owner (Optional)").selectOption("Alex");
+  await page.getByLabel("Amount Per Occurrence (USD)").fill("10");
+  await page.getByLabel("Recurring Category").selectOption("utilities");
+  await page.getByRole("button", { name: "Save Recurring Plan" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  const row = page
-    .locator(".recurring-row")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Browser test plan (Alex)",
-        exact: true,
-      }),
-    });
+  const row = page.locator(".recurring-row").filter({
+    has: page.getByRole("heading", {
+      name: "Browser test plan (Alex)",
+      exact: true,
+    }),
+  });
   await expect(row).toBeVisible();
-  await expect(row).toContainText("Utilities · Bill · Any account");
+  await expect(row).toContainText("Utilities · Bill · Any Account");
   await row
     .getByRole("button", { name: "Edit Browser test plan (Alex)" })
     .click();
-  await expect(page.getByLabel("Owner (optional)")).toHaveValue("Alex");
-  await page.getByLabel("Owner (optional)").selectOption("Laura");
-  await page.getByRole("button", { name: "Save recurring plan" }).click();
+  await expect(page.getByLabel("Owner (Optional)")).toHaveValue("Alex");
+  await page.getByLabel("Owner (Optional)").selectOption("Laura");
+  await page.getByRole("button", { name: "Save Recurring Plan" }).click();
   await expect(
     page.getByRole("heading", {
       name: "Browser test plan (Laura)",
