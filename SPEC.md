@@ -386,3 +386,5 @@ Allow an explicitly confirmed second SimpleFIN view of the same checking account
 ### Bank transfer review
 
 Recognized US Bank `Mobile Banking Transfer Deposit` and `Mobile Banking Transfer Withdrawal` imports are categorized as transfers and marked reviewed automatically. Other payment descriptions retain ordinary classification and review safeguards.
+
+A refreshed bank transfer with a new provider ID is aliased only when a single matching posted transaction exists in the same explicitly linked account and no competing ledger or quarantine record exists. Ambiguous cases remain reviewable.

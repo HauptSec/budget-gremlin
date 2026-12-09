@@ -1034,3 +1034,80 @@ test("only explicit bank transfer labels bypass transaction review", () => {
     false,
   );
 });
+
+test("a refreshed bank transfer receives a new source ID without entering review", async () => {
+  const f = await fixture();
+  try {
+    let moved = false;
+    const provider = {
+      async claim() {
+        return "fixture-access";
+      },
+      async fetch() {
+        return {
+          accounts: [
+            {
+              id: "transfer-checking",
+              name: "Checking",
+              currency: "USD",
+              balance: "100.00",
+              "balance-date": 1781654400,
+              transactions: [
+                {
+                  id: moved ? "new-provider-id" : "old-provider-id",
+                  posted: moved ? 1781654400 : 1781568000,
+                  amount: "-75.00",
+                  description: "Mobile Banking Transfer Withdrawal 1234",
+                },
+              ],
+            },
+          ],
+        };
+      },
+    };
+    const c = await connectSimplefin(
+      f.store,
+      "test",
+      "fixture",
+      "2025-01-01",
+      provider,
+    );
+    f.store.put("accounts", "checking", {
+      ...f.store.get<any>("accounts", "checking"),
+      provider_id: c.id + ":transfer-checking",
+    });
+    assert.equal(
+      (await syncConnection(f.store, c.id, "test", provider)).inserted,
+      1,
+    );
+    const original = f.store
+      .txs()
+      .find(
+        (t) => t.raw_description === "Mobile Banking Transfer Withdrawal 1234",
+      )!;
+    assert.equal(original.reviewed, true);
+    assert.equal(original.allocations[0].category_id, "transfer");
+    moved = true;
+    const next = await syncConnection(f.store, c.id, "test", provider);
+    assert.equal(next.flagged, 0);
+    assert.equal(f.store.all("duplicates").length, 0);
+    assert.equal(
+      f.store
+        .txs()
+        .filter((t) => t.raw_description === original.raw_description).length,
+      1,
+    );
+    assert.ok(
+      f.store.db
+        .prepare(
+          "SELECT 1 FROM source_aliases WHERE source_key=? AND transaction_id=?",
+        )
+        .get(
+          `simplefin:${c.id}:transfer-checking:new-provider-id`,
+          original.id,
+        ),
+    );
+  } finally {
+    await f.close();
+  }
+});

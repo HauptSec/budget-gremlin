@@ -283,7 +283,36 @@ export async function syncConnection(
                 "SELECT 1 FROM source_aliases WHERE transaction_id=? AND source_key LIKE 'simplefin:%' AND source_key NOT LIKE ? LIMIT 1",
               )
               .get(candidates[0].id, `simplefin:${id}:${remote.id}:%`);
-          if (auto) {
+          // A refreshed transfer can receive a new provider ID or posting
+          // date. Alias it only when the bank shows one such transfer in this
+          // response and neither the ledger nor quarantine has a competing row.
+          const sameFeedTransfer =
+            !auto &&
+            isBankAccountTransfer(r.description) &&
+            !r.pending &&
+            sameRemoteFingerprint === 1 &&
+            candidates.length === 1 &&
+            candidates[0].source === "simplefin" &&
+            candidates[0].status === "posted" &&
+            candidates[0].raw_description === r.description &&
+            s
+              .txs()
+              .filter(
+                (t) =>
+                  t.account_id === account.id &&
+                  t.amount === amount &&
+                  t.raw_description === r.description &&
+                  Math.abs(+new Date(t.date) - +new Date(date)) <= 3 * 86400000,
+              ).length === 1 &&
+            !s
+              .all<{ candidates: string[] }>("duplicates")
+              .some((d) => d.candidates.includes(candidates[0].id)) &&
+            !!s.db
+              .prepare(
+                "SELECT 1 FROM source_aliases WHERE transaction_id=? AND source_key LIKE ? LIMIT 1",
+              )
+              .get(candidates[0].id, `simplefin:${id}:${remote.id}:%`);
+          if (auto || sameFeedTransfer) {
             s.db
               .prepare("INSERT INTO source_aliases VALUES(?,?,NULL)")
               .run(key, candidates[0].id);
