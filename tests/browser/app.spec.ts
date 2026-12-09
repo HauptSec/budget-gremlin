@@ -675,6 +675,7 @@ test("recurring owner is optional and displayed once beside the name", async ({
       }),
     });
   await expect(row).toBeVisible();
+  await expect(row).toContainText("Utilities · Bill · any account");
   await row
     .getByRole("button", { name: "Edit Browser test plan (Alex)" })
     .click();

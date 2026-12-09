@@ -380,7 +380,7 @@ export function RecurringWorkspace({
                       </h3>
                       <p>{scheduleLabel(r)}</p>
                       <small>
-                        {categoryName(r.category_id)} · {r.kind}
+                        {categoryName(r.category_id)} · {r.kind[0].toUpperCase() + r.kind.slice(1)}
                         {r.account_id
                           ? ` · ${meta.data.accounts.find((a: any) => a.id === r.account_id)?.name || "Archived account"}`
                           : " · any account"}
