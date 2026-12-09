@@ -1,6 +1,7 @@
 import type { Schedule } from "../../../packages/recurring/index.ts";
 import { RecurringWorkspace, ScheduleEditor } from "./RecurringWorkspace";
 import { AiWorkspace } from "./AiWorkspace";
+import { InstallApp } from "./InstallApp";
 import React, { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -90,7 +91,7 @@ const nav = [
   ["overview", "Overview", LayoutDashboard],
   ["transactions", "Transactions", ArrowLeftRight],
   ["budget", "Budget", Wallet],
-  ["recurring", "Recurring plans", CalendarDays],
+  ["recurring", "Bills & Income", CalendarDays],
   ["calendar", "Calendar", CalendarDays],
   ["reports", "Reports", ChartNoAxesCombined],
   ["accounts", "Accounts", CreditCard],
@@ -246,6 +247,7 @@ function App() {
             </span>
           </div>
           <div className="top-actions">
+            <InstallApp />
             <span className="private-badge">
               <span />
               Private & self-hosted
@@ -1599,7 +1601,7 @@ function TransactionModal({
                 });
               }}
             >
-              Add to recurring plans
+              Add to bills and income
             </Button>
             <p className="fine-print">
               Starts from the saved transaction; unsaved edits are not included.
@@ -1853,7 +1855,7 @@ function ImportModal({
                   revision: preview.revision,
                 });
                 notice(
-                  `${result.inserted} imported · ${result.flagged} held for review · ${result.skipped} skipped. Check Recurring plans for suggested schedules.`,
+                  `${result.inserted} imported · ${result.flagged} held for review · ${result.skipped} skipped. Check Bills & Income for suggested schedules.`,
                 );
                 onClose();
               }

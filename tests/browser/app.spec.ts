@@ -144,7 +144,7 @@ test("all main screens meet automated contrast/accessibility checks in both them
       "Overview",
       "Transactions",
       "Budget",
-      "Recurring plans",
+      "Bills & Income",
       "Calendar",
       "Reports",
       "Accounts",
@@ -205,7 +205,7 @@ test("360px layouts and vector app icons", async ({ page }) => {
   for (const name of [
     "Transactions",
     "Budget",
-    "Recurring plans",
+    "Bills & Income",
     "Calendar",
     "Reports",
     "Accounts",
@@ -328,14 +328,14 @@ test("AI workspace supports local memory and confirmed recurring budget proposal
   expect(result.violations).toEqual([]);
 });
 
-test("recurring plans populate budgets and calendar supports matching, unlinking and mobile access", async ({
+test("bills and income populate budgets and calendar supports matching, unlinking and mobile access", async ({
   page,
 }) => {
   await login(page);
   const meta = await (await page.request.get("/api/v1/meta")).json();
   const current = meta.today.slice(0, 7);
   await page
-    .getByRole("button", { name: "Recurring plans", exact: true })
+    .getByRole("button", { name: "Bills & Income", exact: true })
     .click();
   await page
     .getByRole("button", { name: "Add recurring item", exact: true })
@@ -436,7 +436,7 @@ test("income filters and creating a recurring plan from transaction details", as
   await page.getByLabel("Filter money flow").selectOption("income");
   await page.getByRole("button", { name: /Recurring salary fixture/ }).click();
   await page
-    .getByRole("button", { name: "Add to recurring plans", exact: true })
+    .getByRole("button", { name: "Add to bills and income", exact: true })
     .click();
   await expect(page.getByLabel("Recurring item name")).toHaveValue(
     "Recurring salary fixture",
@@ -454,7 +454,7 @@ test("income filters and creating a recurring plan from transaction details", as
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await page
-    .getByRole("button", { name: "Recurring plans", exact: true })
+    .getByRole("button", { name: "Bills & Income", exact: true })
     .click();
   await expect(
     page.getByRole("heading", {
@@ -510,4 +510,46 @@ test("archived accounts are hidden by default and can be shown", async ({
   await expect(
     page.getByRole("button", { name: "Edit Rainy Day Fund" }),
   ).toBeVisible();
+});
+
+test("PWA install guidance and standalone display", async ({ page }) => {
+  await login(page);
+  await page.getByRole("button", { name: "Install app" }).click();
+  await expect(
+    page.getByRole("heading", { name: "Install Budget Gremlin" }),
+  ).toBeVisible();
+  await expect(page.getByRole("dialog")).toContainText("Add to Dock");
+  await page.getByRole("button", { name: "Close dialog" }).click();
+  await page.emulateMedia({ media: "screen" });
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = (query) =>
+      query === "(display-mode: standalone)"
+        ? ({
+            matches: true,
+            media: query,
+            onchange: null,
+            addListener() {},
+            removeListener() {},
+            addEventListener() {},
+            removeEventListener() {},
+            dispatchEvent() {
+              return true;
+            },
+          } as MediaQueryList)
+        : original(query);
+  });
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Install app" })).toHaveCount(
+    0,
+  );
+  const manifest = await (
+    await page.request.get("/manifest.webmanifest")
+  ).json();
+  expect(manifest).toMatchObject({
+    name: "Budget Gremlin",
+    display: "standalone",
+    scope: "/",
+    id: "/",
+  });
 });

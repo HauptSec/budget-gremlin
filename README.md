@@ -173,3 +173,9 @@ On Transactions, use **All money flows** to choose **Income** (positive income-c
 Open a saved transaction and select **Add to recurring plans** to review a prefilled monthly schedule. Adjust frequency and start date before saving. This uses saved transaction values, not unsaved edits. Split transactions require a category choice; incoming transfers require choosing the paying account. Saving uses the existing recurring-plan budget minimum behavior and never creates a bank transaction.
 
 Recurring plans can be deleted using **Delete** beside the item. Confirming removes the entire schedule, calendar entries and occurrence overrides; bank transactions and saved monthly budget amounts are preserved. Start dates remain in the edit dialog and are omitted from the list summary.
+
+Reports and report CSV exports exclude confirmed transfer pairs and imported US Bank transactions beginning “Mobile Banking Transfer Deposit” or “Mobile Banking Transfer Withdrawal.” Manually locked classifications take precedence over description matching, so an intentional income or expense correction still appears. Other payments, including loan payments, remain in reports.
+
+### Install as an app
+
+Open the trusted private HTTPS address on each device and sign in. Select **Install app** in Budget Gremlin. On Chrome or Edge, use **Install on this device** when offered. On iPhone or iPad Safari, tap **Share → Add to Home Screen**, then Add (and choose **Open as Web App** if offered). On macOS Safari, use **File → Add to Dock**. Apple's browsers require these browser menu steps; websites cannot trigger them with one click. After installation, Budget Gremlin opens in a standalone window. Each device needs local DNS for the private hostname and trust for the server's public certificate authority; see [deployment instructions](deploy/README.md). The service worker stores only the static offline page/icon, not account data or API responses.

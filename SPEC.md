@@ -354,3 +354,13 @@ Recurring planning is a core, local feature independent of AI. Existing monthly 
 
 - Allow confirmed deletion of a complete recurring plan and its occurrence overrides, with revision checks against concurrent edits and an audit record. Preserve actual transactions and saved budgets; explain this in the confirmation dialog.
 - Omit the start date from the recurring list summary; retain it in the details/edit dialog.
+
+### Reports and internal transfers
+
+Reports and report exports exclude confirmed transfer pairs regardless of their current category. Also exclude unlocked US Bank mobile banking transfer deposits and withdrawals by their exact description prefix, since these imports may initially carry income or expense categories. Manual classification locks override this automatic detection. Do not infer transfers from generic payment descriptions or approximate amount/date matches.
+
+### Installable web app
+
+- The responsive app provides an install action when running in a browser. Use the browser installation prompt when supported; give platform steps for Safari on macOS/iOS. Hide the action in standalone display mode.
+- Manifest scope and identity cover the app origin. Each device needs private-hostname resolution and trust for the private HTTPS certificate authority. Never persist financial API responses for offline use.
+- The recurring schedule navigation/page label is Bills & Income; routes and APIs remain compatible.

@@ -89,3 +89,7 @@ Caddy can serve an optional private hostname alongside the LAN IP using its pers
 ## Archived accounts visibility
 
 Accounts hides archived accounts by default and offers Show archived accounts to restore access to their edit cards. Transactions and reports retain history.
+
+## PWA install and schedule navigation
+
+Added a visible Install app action with browser install prompt support and Safari device-specific installation steps. Standalone installations hide the action. The manifest now declares a stable app identity and scope; Apple home-screen metadata is present. Financial API responses remain outside the service-worker cache. The recurring schedule area is labeled Bills & Income while its route/API stay compatible. Verified lint, typecheck, production build, and focused browser checks for installation guidance, standalone display, accessibility and 360px layouts.

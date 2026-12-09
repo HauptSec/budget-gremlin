@@ -310,7 +310,7 @@ export function AiWorkspace({
           <h2>Bills, subscriptions & income</h2>
           <p className="muted">
             Quick monthly planning records. Saving now includes these in the
-            current budget. Use Recurring plans for other frequencies, dates,
+            current budget. Use Bills & Income for other frequencies, dates,
             matching and the calendar. Nothing here initiates or cancels a
             payment.
           </p>

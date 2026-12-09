@@ -109,7 +109,7 @@ export function RecurringWorkspace({
         <div>
           <p className="eyebrow">YOUR PLAN, ON A SCHEDULE</p>
           <h1>
-            {view === "calendar" ? "Your money calendar" : "Recurring plans"}
+            {view === "calendar" ? "Your money calendar" : "Bills & Income"}
           </h1>
           <p className="muted">
             Expected income, bills and everyday allowances. Plans never create

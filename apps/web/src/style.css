@@ -2536,3 +2536,13 @@ summary {
     padding: 12px;
   }
 }
+
+@media (max-width: 700px) {
+  .install-trigger {
+    padding: 8px;
+    min-width: 34px;
+  }
+  .install-trigger span {
+    display: none;
+  }
+}

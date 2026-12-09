@@ -2,6 +2,8 @@
   "name": "Budget Gremlin",
   "short_name": "Gremlin",
   "start_url": "/",
+  "scope": "/",
+  "id": "/",
   "display": "standalone",
   "background_color": "#f5f6f2",
   "theme_color": "#254a3d",
