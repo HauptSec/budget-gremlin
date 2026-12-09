@@ -382,3 +382,7 @@ Allow an explicitly confirmed second SimpleFIN view of the same checking account
 ### Linking recurring suggestions
 
 - A suggestion may be explicitly linked to a compatible active recurring plan as an additional account-scoped merchant matching name. Linking hides that suggestion without creating another schedule or modifying plan/budget amounts and dates. Reject stale plan revisions or missing suggestions. Remove links when a plan is deleted.
+
+### Bank transfer review
+
+Recognized US Bank `Mobile Banking Transfer Deposit` and `Mobile Banking Transfer Withdrawal` imports are categorized as transfers and marked reviewed automatically. Other payment descriptions retain ordinary classification and review safeguards.

@@ -12,6 +12,7 @@ import {
   connectSimplefin,
   syncConnection,
   publicConnections,
+  isBankAccountTransfer,
 } from "../apps/api/sync.ts";
 import { none } from "../packages/ai/index.ts";
 process.env.ENCRYPTION_KEY = "11".repeat(32);
@@ -1016,4 +1017,20 @@ test("explicit same-account feed links and unique posted duplicates auto-reconci
   } finally {
     await f.close();
   }
+});
+
+test("only explicit bank transfer labels bypass transaction review", () => {
+  assert.equal(
+    isBankAccountTransfer("Mobile Banking Transfer Deposit 2515"),
+    true,
+  );
+  assert.equal(
+    isBankAccountTransfer("Mobile Banking Transfer Withdrawal 3892"),
+    true,
+  );
+  assert.equal(isBankAccountTransfer("Real Time Payment To Alex Haupt"), false);
+  assert.equal(
+    isBankAccountTransfer("Mobile Banking Transfer Withdrawalish"),
+    false,
+  );
 });

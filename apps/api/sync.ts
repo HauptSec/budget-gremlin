@@ -40,6 +40,13 @@ export function providerFingerprint(description: string) {
     .toLowerCase();
 }
 
+/** Explicit US Bank account-to-account transfer labels, not generic payments. */
+export function isBankAccountTransfer(description: string) {
+  return /^Mobile Banking Transfer (?:Deposit|Withdrawal)\b/i.test(
+    description.trim(),
+  );
+}
+
 export function publicConnections(s: Store) {
   return s.all<Connection>("connections").map(({ secret, ...c }) => c);
 }
@@ -232,14 +239,21 @@ export async function syncConnection(
                   providerFingerprint(r.description) &&
                 Math.abs(+new Date(t.date) - +new Date(date)) <= 3 * 86400000,
             );
-          const next = classify(
-            tx,
-            s.rules(),
-            s.get<{ category_id: string }>(
-              "aliases",
-              r.description.trim().toLowerCase(),
-            )?.category_id,
-          );
+          const next = isBankAccountTransfer(r.description)
+            ? {
+                ...tx,
+                reviewed: true,
+                allocations: [{ category_id: "transfer", amount, tags: [] }],
+                classification_source: "source" as const,
+              }
+            : classify(
+                tx,
+                s.rules(),
+                s.get<{ category_id: string }>(
+                  "aliases",
+                  r.description.trim().toLowerCase(),
+                )?.category_id,
+              );
           const sameRemoteFingerprint = (remote.transactions || []).filter(
             (item) =>
               !item.pending &&
