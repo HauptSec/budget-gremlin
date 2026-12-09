@@ -462,14 +462,12 @@ test("income filters and creating a recurring plan from transaction details", as
       exact: true,
     }),
   ).toBeVisible();
-  const row = page
-    .locator(".recurring-row")
-    .filter({
-      has: page.getByRole("heading", {
-        name: "Recurring salary fixture",
-        exact: true,
-      }),
-    });
+  const row = page.locator(".recurring-row").filter({
+    has: page.getByRole("heading", {
+      name: "Recurring salary fixture",
+      exact: true,
+    }),
+  });
   await expect(row).not.toContainText(" · from ");
   await row
     .getByRole("button", { name: "Edit Recurring salary fixture", exact: true })
@@ -495,4 +493,21 @@ test("income filters and creating a recurring plan from transaction details", as
     .click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(row).toHaveCount(0);
+});
+
+test("archived accounts are hidden by default and can be shown", async ({
+  page,
+}) => {
+  await login(page);
+  await page.getByRole("button", { name: "Accounts", exact: true }).click();
+  await page.getByRole("button", { name: "Edit Rainy Day Fund" }).click();
+  await page.getByLabel("Archive account (keep history)").check();
+  await page.getByRole("button", { name: "Save account" }).click();
+  await expect(
+    page.getByRole("button", { name: "Edit Rainy Day Fund" }),
+  ).toHaveCount(0);
+  await page.getByLabel("Show archived accounts").check();
+  await expect(
+    page.getByRole("button", { name: "Edit Rainy Day Fund" }),
+  ).toBeVisible();
 });

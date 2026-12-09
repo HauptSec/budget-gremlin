@@ -85,3 +85,7 @@ Added a confirmed Delete action with revision protection, atomic override cleanu
 ## Local hostname and HTTPS aliases
 
 Caddy can serve an optional private hostname alongside the LAN IP using its persistent private CA. The API accepts an explicit list of exact additional origins while retaining CSRF checks and rejecting lookalike origins. Deployment documentation covers client DNS and certificate trust. Verification: 43 API/domain tests, lint, type checks, build, six deployment checks, and Caddy configuration validation with and without a hostname.
+
+## Archived accounts visibility
+
+Accounts hides archived accounts by default and offers Show archived accounts to restore access to their edit cards. Transactions and reports retain history.

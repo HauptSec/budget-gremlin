@@ -3357,7 +3357,8 @@ function Accounts({ notice }: Props) {
   const query = useData("/accounts"),
     meta = useData("/meta");
   const [edit, setEdit] = useState<any>(),
-    [coverage, setCoverage] = useState<any>();
+    [coverage, setCoverage] = useState<any>(),
+    [showArchived, setShowArchived] = useState(false);
   return (
     <>
       <PageTitle
@@ -3369,65 +3370,78 @@ function Accounts({ notice }: Props) {
           <Plus size={17} /> Add account
         </Button>
       </PageTitle>
+      {query.data?.some((a: Account) => a.archived) && (
+        <label className="check-label">
+          <input
+            type="checkbox"
+            checked={showArchived}
+            onChange={(e) => setShowArchived(e.target.checked)}
+          />{" "}
+          Show archived accounts
+        </label>
+      )}
       <div className="accounts-grid">
-        {query.data?.map((a: any) => (
-          <section
-            className={"panel account-card " + (a.archived ? "archived" : "")}
-            key={a.id}
-          >
-            <div className="account-top">
-              <span className="account-icon">
-                <CreditCard size={22} />
-              </span>
-              <span className="pill">
-                {a.archived
-                  ? "Archived"
-                  : a.provider_id
-                    ? "Bank linked"
-                    : "Manual"}
-              </span>
-              <button
-                className="icon-btn"
-                aria-label={`Edit ${a.name}`}
-                onClick={() => setEdit(a)}
-              >
-                <Ellipsis size={20} />
-              </button>
-            </div>
-            <h2>{a.name}</h2>
-            <p>{a.type.replace("_", " ")} · USD</p>
-            <strong className="account-balance">
-              {money(a.balance ?? a.ledger_balance)}
-            </strong>
-            <small>
-              {a.balance != null
-                ? "Source balance"
-                : "Calculated ledger balance"}
-            </small>
-            <div className="account-details">
-              <span>
-                Ledger balance<strong>{money(a.ledger_balance)}</strong>
-              </span>
-              <span>
-                Source updated
-                <strong>
-                  {a.balance_at
-                    ? new Date(a.balance_at).toLocaleDateString()
-                    : "Not synced"}
-                </strong>
-              </span>
-              <span>
-                In budgets
-                <strong>{a.include_budgets ? "Included" : "Excluded"}</strong>
-              </span>
-            </div>
-            <Button variant="ghost" onClick={() => setCoverage(a)}>
-              <ShieldCheck size={15} /> Confirm statement coverage
-            </Button>
-          </section>
-        ))}
+        {query.data
+          ?.filter((a: Account) => showArchived || !a.archived)
+          .map((a: any) => (
+            <section
+              className={"panel account-card " + (a.archived ? "archived" : "")}
+              key={a.id}
+            >
+              <div className="account-top">
+                <span className="account-icon">
+                  <CreditCard size={22} />
+                </span>
+                <span className="pill">
+                  {a.archived
+                    ? "Archived"
+                    : a.provider_id
+                      ? "Bank linked"
+                      : "Manual"}
+                </span>
+                <button
+                  className="icon-btn"
+                  aria-label={`Edit ${a.name}`}
+                  onClick={() => setEdit(a)}
+                >
+                  <Ellipsis size={20} />
+                </button>
+              </div>
+              <h2>{a.name}</h2>
+              <p>{a.type.replace("_", " ")} · USD</p>
+              <strong className="account-balance">
+                {money(a.balance ?? a.ledger_balance)}
+              </strong>
+              <small>
+                {a.balance != null
+                  ? "Source balance"
+                  : "Calculated ledger balance"}
+              </small>
+              <div className="account-details">
+                <span>
+                  Ledger balance<strong>{money(a.ledger_balance)}</strong>
+                </span>
+                <span>
+                  Source updated
+                  <strong>
+                    {a.balance_at
+                      ? new Date(a.balance_at).toLocaleDateString()
+                      : "Not synced"}
+                  </strong>
+                </span>
+                <span>
+                  In budgets
+                  <strong>{a.include_budgets ? "Included" : "Excluded"}</strong>
+                </span>
+              </div>
+              <Button variant="ghost" onClick={() => setCoverage(a)}>
+                <ShieldCheck size={15} /> Confirm statement coverage
+              </Button>
+            </section>
+          ))}
       </div>
-      {query.data?.length === 0 && (
+      {query.data?.filter((a: Account) => showArchived || !a.archived)
+        .length === 0 && (
         <div className="panel">
           <Empty title="A place for every account">
             Add checking, savings, or a credit card to get started.
