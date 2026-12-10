@@ -13,6 +13,24 @@ export const scheduleSchema = z
     estimated: z.boolean().default(false),
     category_id: id,
     account_id: id.nullable().default(null),
+    merchant_patterns: z
+      .array(
+        z
+          .string()
+          .trim()
+          .min(1)
+          .max(150)
+          .default("")
+          .refine((value) => {
+            if (!value.includes("{date}")) return true;
+            const parts = value.split("{date}");
+            return (
+              parts.length === 2 && parts.every((part) => !!merchantKey(part))
+            );
+          }, "Use one {date} between fixed merchant words"),
+      )
+      .max(10)
+      .optional(),
     merchant: z
       .string()
       .trim()
@@ -35,6 +53,14 @@ export const scheduleSchema = z
       ctx.addIssue({
         code: "custom",
         message: "End date must follow start date",
+      });
+    const patterns = [s.merchant, ...(s.merchant_patterns || [])]
+      .filter(Boolean)
+      .map(merchantKey);
+    if (new Set(patterns).size !== patterns.length)
+      ctx.addIssue({
+        code: "custom",
+        message: "Merchant identifiers must be distinct",
       });
     const count =
       s.frequency === "twice_monthly"
@@ -240,3 +266,6 @@ export function planWithRecurring(base: Budget, items: Occurrence[]): Budget {
   }
   return plan;
 }
+
+export const scheduleMerchants = (s: Schedule) =>
+  [s.merchant || s.name, ...(s.merchant_patterns || [])].filter(Boolean);

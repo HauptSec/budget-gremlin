@@ -684,7 +684,10 @@ export function ScheduleEditor({
 }) {
   const [kind, setKind] = useState(item.kind || "bill"),
     [frequency, setFrequency] = useState(item.frequency || "monthly"),
-    [start, setStart] = useState(item.start_date || meta.today);
+    [start, setStart] = useState(item.start_date || meta.today),
+    [merchantPatterns, setMerchantPatterns] = useState(
+      item.merchant_patterns || [],
+    );
   const categoryKind =
     kind === "income" ? "income" : kind === "transfer" ? "transfer" : "expense";
   const categories = meta.categories.filter(
@@ -718,6 +721,9 @@ export function ScheduleEditor({
             category_id: String(f.get("category")),
             account_id: String(f.get("account")) || null,
             merchant: String(f.get("merchant") || ""),
+            merchant_patterns: merchantPatterns
+              .map((value) => value.trim())
+              .filter(Boolean),
             frequency,
             start_date: start,
             end_date: String(f.get("end")) || null,
@@ -905,7 +911,7 @@ export function ScheduleEditor({
           <>
             <Field
               label="Merchant To Match (Optional)"
-              hint="Leave blank to match the item name. Use {date} for a changing MM/DD date, such as Electronic Deposit {date} Samsara Networks. Matches must be unique and within three days; estimated income may vary in amount."
+              hint="Leave blank to match the item name. Use {date} for a changing MM/DD date, such as Electronic Deposit {date} Samsara Networks. Clear matches from the last three months link when you save."
             >
               <input
                 name="merchant"
@@ -913,6 +919,46 @@ export function ScheduleEditor({
                 maxLength={150}
               />
             </Field>
+            {merchantPatterns.map((pattern, i) => (
+              <Field key={i} label={`Additional Merchant Identifier ${i + 1}`}>
+                <div className="merchant-identifier-row">
+                  <input
+                    value={pattern}
+                    onChange={(event) =>
+                      setMerchantPatterns((current) =>
+                        current.map((value, index) =>
+                          index === i ? event.target.value : value,
+                        ),
+                      )
+                    }
+                    maxLength={150}
+                    aria-label={`Additional Merchant Identifier ${i + 1}`}
+                  />
+                  <button
+                    type="button"
+                    className="btn secondary"
+                    onClick={() =>
+                      setMerchantPatterns((current) =>
+                        current.filter((_, index) => index !== i),
+                      )
+                    }
+                  >
+                    Remove
+                  </button>
+                </div>
+              </Field>
+            ))}
+            {merchantPatterns.length < 10 && (
+              <button
+                type="button"
+                className="btn secondary"
+                onClick={() =>
+                  setMerchantPatterns((current) => [...current, ""])
+                }
+              >
+                Add Merchant Identifier
+              </button>
+            )}
             <label className="check-label">
               <input
                 type="checkbox"

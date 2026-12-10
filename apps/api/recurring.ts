@@ -17,6 +17,7 @@ import {
   occurrences,
   planWithRecurring,
   scheduleSchema,
+  scheduleMerchants,
   scheduledDates,
   type Occurrence,
   type OccurrenceException,
@@ -121,6 +122,13 @@ export function saveSchedule(
     s.put("recurring", body.id, value);
     s.audit(actor, "recurring-schedule", body.id, old, value);
     syncRecurringPlan(s, householdToday(s).slice(0, 7), actor);
+    if (
+      !old ||
+      old.auto_match !== value.auto_match ||
+      JSON.stringify([old.merchant, old.merchant_patterns]) !==
+        JSON.stringify([value.merchant, value.merchant_patterns])
+    )
+      backfillRecentMatches(s, actor, value);
     return value;
   };
   return inTransaction ? perform() : s.atomic(perform);
@@ -151,6 +159,10 @@ export function deleteSchedule(
       .all<{ id: string; schedule_id: string }>("recurring_suggestion_links")
       .filter((x) => x.schedule_id === id))
       s.delete("recurring_suggestion_links", link.id);
+    for (const link of s
+      .all<{ id: string; schedule_id: string }>("recurring_transaction_links")
+      .filter((x) => x.schedule_id === id))
+      s.delete("recurring_transaction_links", link.id);
     s.delete("recurring", id);
     s.audit(actor, "delete-recurring-schedule", id, {
       schedule: old,
@@ -228,6 +240,11 @@ export function recentScheduleTransactions(s: Store, scheduleId: string) {
   )
     months.push(m);
   const seen = new Set<string>();
+  const manualOwner = new Map(
+    exceptions(s)
+      .filter((entry) => entry.match_mode === "manual" && entry.transaction_id)
+      .map((entry) => [entry.transaction_id!, entry.schedule_id]),
+  );
   const rows = months
     .flatMap((m) => calendar(s, m).items)
     .flatMap((o) => {
@@ -250,7 +267,116 @@ export function recentScheduleTransactions(s: Store, scheduleId: string) {
       ];
     })
     .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+  for (const link of s
+    .all<{ id: string; schedule_id: string }>("recurring_transaction_links")
+    .filter((x) => x.schedule_id === scheduleId)) {
+    const t = s.tx(link.id);
+    if (
+      !t ||
+      t.removed ||
+      t.date < from ||
+      t.date > today ||
+      seen.has(t.id) ||
+      (manualOwner.has(t.id) && manualOwner.get(t.id) !== scheduleId)
+    )
+      continue;
+    seen.add(t.id);
+    rows.push({
+      ...shortTx(t),
+      match_source: "automatic",
+      scheduled_date: t.date,
+    });
+  }
+  rows.sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
   return { from, through: today, rows };
+}
+
+function backfillRecentMatches(s: Store, actor: string, target: Schedule) {
+  const today = householdToday(s),
+    from = shiftMonth(today, -3);
+  const transferCategories = new Set(
+    s
+      .categories()
+      .filter((c) => c.kind === "transfer")
+      .map((c) => c.id),
+  );
+  const rows = schedules(s),
+    links = s.all<{ id: string; schedule_id: string }>(
+      "recurring_transaction_links",
+    );
+  for (const link of links.filter((link) => link.schedule_id === target.id))
+    s.delete("recurring_transaction_links", link.id);
+  if (!target.auto_match) return;
+  const retainedLinks = links.filter((link) => link.schedule_id !== target.id);
+  const suggestionLinks = s.all<{
+    schedule_id: string;
+    merchant: string;
+    account_id: string;
+  }>("recurring_suggestion_links");
+  const manual = new Map(
+    exceptions(s)
+      .filter((e) => e.match_mode === "manual" && e.transaction_id)
+      .map((e) => [e.transaction_id!, e.schedule_id]),
+  );
+  const matched = new Map<string, string>();
+  for (
+    let m = from.slice(0, 7);
+    m <= today.slice(0, 7);
+    m = shiftMonth(m + "-01", 1).slice(0, 7)
+  )
+    for (const o of calendar(s, m).items)
+      if (o.transaction) matched.set(o.transaction.id, o.schedule_id);
+  let count = 0;
+  for (const t of s.txs(from, today)) {
+    if (
+      t.removed ||
+      t.status !== "posted" ||
+      retainedLinks.some((x) => x.id === t.id) ||
+      manual.has(t.id) ||
+      (matched.has(t.id) && matched.get(t.id) !== target.id)
+    )
+      continue;
+    const eligiblePlan = (r: Schedule) =>
+      r.active &&
+      r.auto_match &&
+      r.kind !== "allowance" &&
+      (!r.account_id || r.account_id === t.account_id) &&
+      (r.kind === "income" ? t.amount > 0 : t.amount < 0) &&
+      (r.kind === "transfer" ||
+        (!t.transfer_id &&
+          !t.allocations.some((a) => transferCategories.has(a.category_id)))) &&
+      (scheduleMerchants(r).some((pattern) =>
+        matchesMerchant(pattern, t.merchant),
+      ) ||
+        suggestionLinks.some(
+          (link) =>
+            link.schedule_id === r.id &&
+            link.account_id === t.account_id &&
+            merchantKey(link.merchant) === merchantKey(t.merchant),
+        )) &&
+      (Math.abs(t.amount) === r.amount ||
+        (r.kind === "income" &&
+          r.estimated &&
+          scheduleMerchants(r).some(
+            (pattern) =>
+              pattern.includes("{date}") &&
+              matchesMerchant(pattern, t.merchant),
+          )));
+    const contenders = rows.filter(eligiblePlan);
+    if (contenders.length !== 1 || contenders[0].id !== target.id) continue;
+    s.put("recurring_transaction_links", t.id, {
+      id: t.id,
+      schedule_id: target.id,
+      created_at: new Date().toISOString(),
+    });
+    count++;
+  }
+  if (count)
+    s.audit(actor, "backfill-recurring-transactions", target.id, undefined, {
+      count,
+      from,
+      through: today,
+    });
 }
 
 export function calendar(s: Store, m: string) {
@@ -283,6 +409,9 @@ export function calendar(s: Store, m: string) {
   const overrideMap = new Map(
     overrides.map((e) => [occurrenceId(e.schedule_id, e.scheduled_date), e]),
   );
+  const historicalLinks = s.all<{ id: string; schedule_id: string }>(
+    "recurring_transaction_links",
+  );
   const reserved = new Set(
     overrides
       .filter((e) => e.match_mode === "manual" && e.transaction_id)
@@ -310,8 +439,13 @@ export function calendar(s: Store, m: string) {
     const hits = transactions.filter(
       (t) =>
         !reserved.has(t.id) &&
+        !historicalLinks.some(
+          (link) => link.id === t.id && link.schedule_id !== r.id,
+        ) &&
         eligible(t, o, transferCategories) &&
-        (matchesMerchant(r.merchant || r.name, t.merchant) ||
+        (scheduleMerchants(r).some((pattern) =>
+          matchesMerchant(pattern, t.merchant),
+        ) ||
           suggestionLinks.some(
             (link) =>
               link.schedule_id === r.id &&
@@ -322,7 +456,11 @@ export function calendar(s: Store, m: string) {
         (Math.abs(t.amount) === o.amount ||
           (r.kind === "income" &&
             r.estimated &&
-            r.merchant.includes("{date}"))),
+            scheduleMerchants(r).some(
+              (pattern) =>
+                pattern.includes("{date}") &&
+                matchesMerchant(pattern, t.merchant),
+            ))),
     );
     candidates.set(o.id, hits);
     for (const t of hits) txUse.set(t.id, (txUse.get(t.id) || 0) + 1);
@@ -512,7 +650,9 @@ export function recurringSuggestions(s: Store) {
         (r) =>
           r.active &&
           (r.account_id === null || r.account_id === rows[0].account_id) &&
-          merchantKey(r.merchant || r.name) === merchantKey(rows[0].merchant) &&
+          scheduleMerchants(r).some((pattern) =>
+            matchesMerchant(pattern, rows[0].merchant),
+          ) &&
           (r.kind === "income") === rows[0].amount > 0,
       )
     )

@@ -2275,6 +2275,16 @@
                       }
                     ]
                   },
+                  "merchant_patterns": {
+                    "maxItems": 10,
+                    "type": "array",
+                    "items": {
+                      "default": "",
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 150
+                    }
+                  },
                   "merchant": {
                     "default": "",
                     "type": "string",

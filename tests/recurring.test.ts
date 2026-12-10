@@ -604,6 +604,124 @@ test("recent recurring activity shows only confirmed matches in rolling three mo
   }
 });
 
+test("saving merchant identifiers links distinct clear transactions from the last three months", () => {
+  const s = fixture();
+  try {
+    const today = householdToday(s);
+    const recent = addDays(today, -20);
+    tx(s, "first", recent, -10000, "Primary Utility");
+    tx(
+      s,
+      "second",
+      addDays(today, -45),
+      -10000,
+      "Electronic Bill 11/02 Utility",
+    );
+    tx(s, "third", addDays(today, -55), -10000, "Other Utility");
+    tx(s, "old", shiftMonth(today, -4), -10000, "Primary Utility");
+    const item = saveSchedule(
+      s,
+      "owner",
+      schedule({
+        start_date: today,
+        days: [Number(today.slice(8))],
+        merchant: "Primary Utility",
+        merchant_patterns: ["Electronic Bill {date} Utility"],
+      }),
+    );
+    assert.deepEqual(
+      recentScheduleTransactions(s, item.id)
+        .rows.map((row) => row.id)
+        .sort(),
+      ["first", "second"],
+    );
+    assert.equal(s.all("recurring_transaction_links").length, 2);
+    const revised = saveSchedule(s, "owner", {
+      ...item,
+      merchant_patterns: [...item.merchant_patterns!, "Other Utility"],
+    });
+    assert.deepEqual(
+      recentScheduleTransactions(s, revised.id)
+        .rows.map((row) => row.id)
+        .sort(),
+      ["first", "second", "third"],
+    );
+    saveSchedule(s, "owner", revised);
+    assert.equal(s.all("recurring_transaction_links").length, 3);
+    const narrowed = saveSchedule(s, "owner", {
+      ...revised,
+      revision: revised.revision + 1,
+      merchant: "Other Utility",
+      merchant_patterns: [],
+    });
+    assert.deepEqual(
+      recentScheduleTransactions(s, narrowed.id).rows.map((row) => row.id),
+      ["third"],
+    );
+    saveSchedule(s, "owner", { ...narrowed, auto_match: false });
+    assert.equal(s.all("recurring_transaction_links").length, 0);
+    assert.equal(s.txs().length, 4);
+    assert.throws(
+      () =>
+        schedule({
+          merchant: "Primary Utility",
+          merchant_patterns: ["primary utility"],
+        }),
+      /distinct/,
+    );
+  } finally {
+    s.close();
+  }
+});
+
+test("historical linking leaves ambiguous transactions unlinked", () => {
+  const s = fixture();
+  try {
+    const today = householdToday(s);
+    const date = addDays(today, -20);
+    tx(s, "ambiguous", date, -10000, "Shared Utility");
+    tx(s, "manual", date, -10000, "Manual Utility");
+    const first = saveSchedule(
+      s,
+      "owner",
+      schedule({
+        id: "first",
+        start_date: today,
+        days: [Number(today.slice(8))],
+        merchant: "Shared Utility",
+      }),
+    );
+    assert.equal(s.all("recurring_transaction_links").length, 1);
+    saveSchedule(
+      s,
+      "owner",
+      schedule({
+        id: "second",
+        start_date: today,
+        days: [Number(today.slice(8))],
+        merchant: "Shared Utility",
+      }),
+    );
+    s.delete("recurring_transaction_links", "ambiguous");
+    const revised = saveSchedule(s, "owner", {
+      ...first,
+      merchant_patterns: ["Manual Utility"],
+    });
+    assert.deepEqual(
+      s.all<any>("recurring_transaction_links").map((x) => x.id),
+      ["manual"],
+    );
+    assert.equal(
+      recentScheduleTransactions(s, revised.id).rows.some(
+        (row) => row.id === "ambiguous",
+      ),
+      false,
+    );
+  } finally {
+    s.close();
+  }
+});
+
 test("recurring owners are optional, validated, and do not duplicate imported name suffixes", () => {
   const base = schedule({ name: "ChatGPT (Alex)" });
   assert.equal(base.owner, null);

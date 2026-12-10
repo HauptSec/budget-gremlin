@@ -392,6 +392,7 @@ A refreshed bank transfer with a new provider ID is aliased only when a single m
 ### Recurring recent activity
 
 - Show confirmed matched transaction activity per Bills & Income plan for the rolling previous three calendar months through the household's current day. Include manual and unambiguous automatic calendar matches (including accepted merchant aliases), label their source and pending status, sort newest first, avoid duplicates across month boundaries, and do not infer associations from merchant name alone.
+- On saving a merchant identifier, link clear posted historical transactions from the rolling three-month window to that plan for Recent Activity, even if a plan did not yet exist on the transaction date. Require matching account, direction, merchant and amount (or an estimated income date template), and unique eligible plan. Preserve manual links and ledger data; leave ambiguous candidates unlinked.
 
 ### Recurring item owner
 
@@ -401,3 +402,4 @@ A refreshed bank transfer with a new provider ID is aliased only when a single m
 
 - Permit a single `{date}` token in a recurring item's merchant matcher for changing MM/DD bank descriptions. Match anchored literal merchant text around a valid date with bounded string operations; do not execute user-supplied regular expressions.
 - Keep exact matching for other items. For estimated income with an explicit date template, permit varying positive amounts only with account, date proximity and unique-match protections. Do not alter historical transaction classifications.
+- Support up to ten additional distinct merchant identifiers on each Bills & Income plan; any identifier can match, but a transaction may link to only one plan. Keep existing single-merchant records valid.
