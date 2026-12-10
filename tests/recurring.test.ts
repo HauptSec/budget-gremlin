@@ -722,6 +722,49 @@ test("historical linking leaves ambiguous transactions unlinked", () => {
   }
 });
 
+test("Contains merchant identifiers match stable phrases and backfill variant descriptions", () => {
+  const pattern = "{contains}Astound 800-427-8686";
+  assert.equal(matchesMerchant(pattern, "Astound 800-427-8686 Ca"), true);
+  assert.equal(matchesMerchant(pattern, "Astound 800-427-8686"), true);
+  assert.equal(matchesMerchant(pattern, "Astound 800-427-8687 Ca"), false);
+  assert.throws(() => schedule({ merchant: "{contains}Astound" }), /Contains/);
+  assert.throws(
+    () => schedule({ merchant: "{contains}Astound {date}" }),
+    /Contains/,
+  );
+  const s = fixture();
+  try {
+    const today = householdToday(s);
+    const recent = addDays(today, -20);
+    tx(s, "first", recent, -10000, "Astound 800-427-8686 Ca");
+    tx(s, "second", addDays(today, -55), -10000, "Astound 800-427-8686");
+    tx(s, "other", addDays(today, -60), -10000, "Astound 800-427-8687 Ca");
+    const item = saveSchedule(
+      s,
+      "owner",
+      schedule({
+        start_date: recent,
+        days: [Number(recent.slice(8))],
+        merchant: pattern,
+      }),
+    );
+    assert.equal(
+      calendar(s, recent.slice(0, 7)).items.find(
+        (row) => row.schedule_id === item.id,
+      )?.transaction?.id,
+      "first",
+    );
+    assert.deepEqual(
+      recentScheduleTransactions(s, item.id)
+        .rows.map((row) => row.id)
+        .sort(),
+      ["first", "second"],
+    );
+  } finally {
+    s.close();
+  }
+});
+
 test("recurring owners are optional, validated, and do not duplicate imported name suffixes", () => {
   const base = schedule({ name: "ChatGPT (Alex)" });
   assert.equal(base.owner, null);

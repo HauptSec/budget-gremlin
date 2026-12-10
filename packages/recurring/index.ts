@@ -2,6 +2,23 @@ import { z } from "zod";
 import { day, id, month, type Budget } from "../shared/schema.ts";
 
 import { frequencies } from "./options.ts";
+const containsMarker = "{contains}";
+const validMerchantIdentifier = (value: string) => {
+  if (value.startsWith(containsMarker)) {
+    const phrase = value.slice(containsMarker.length).trim();
+    return (
+      !phrase.includes("{") &&
+      merchantKey(phrase).length >= 14 &&
+      phrase.trim().split(/\s+/).length >= 2
+    );
+  }
+  if (value.includes(containsMarker)) return false;
+  if (!value.includes("{date}")) return true;
+  const parts = value.split("{date}");
+  return parts.length === 2 && parts.every((part) => !!merchantKey(part));
+};
+const identifierIssue =
+  "Use one {date} between fixed words, or choose Contains with at least two words and 14 letters/digits";
 export const scheduleSchema = z
   .object({
     id,
@@ -21,13 +38,7 @@ export const scheduleSchema = z
           .min(1)
           .max(150)
           .default("")
-          .refine((value) => {
-            if (!value.includes("{date}")) return true;
-            const parts = value.split("{date}");
-            return (
-              parts.length === 2 && parts.every((part) => !!merchantKey(part))
-            );
-          }, "Use one {date} between fixed merchant words"),
+          .refine(validMerchantIdentifier, identifierIssue),
       )
       .max(10)
       .optional(),
@@ -36,11 +47,7 @@ export const scheduleSchema = z
       .trim()
       .max(150)
       .default("")
-      .refine((value) => {
-        if (!value.includes("{date}")) return true;
-        const parts = value.split("{date}");
-        return parts.length === 2 && parts.every((part) => !!merchantKey(part));
-      }, "Use one {date} between fixed merchant words"),
+      .refine(validMerchantIdentifier, identifierIssue),
     frequency: z.enum(frequencies),
     start_date: day,
     end_date: day.nullable().default(null),
@@ -56,7 +63,11 @@ export const scheduleSchema = z
       });
     const patterns = [s.merchant, ...(s.merchant_patterns || [])]
       .filter(Boolean)
-      .map(merchantKey);
+      .map((pattern) =>
+        pattern.startsWith(containsMarker)
+          ? `contains:${merchantKey(pattern.slice(containsMarker.length))}`
+          : `exact:${merchantKey(pattern)}`,
+      );
     if (new Set(patterns).size !== patterns.length)
       ctx.addIssue({
         code: "custom",
@@ -126,6 +137,13 @@ export const merchantKey = (s: string) =>
  * Matching is bounded string comparison, not user-supplied regular expression code. */
 export function matchesMerchant(template: string, actual: string) {
   const token = "{date}";
+  if (template.startsWith(containsMarker)) {
+    const phrase = template.slice(containsMarker.length);
+    return (
+      validMerchantIdentifier(template) &&
+      merchantKey(actual).includes(merchantKey(phrase))
+    );
+  }
   if (!template.includes(token))
     return (
       !!merchantKey(template) && merchantKey(template) === merchantKey(actual)

@@ -667,6 +667,14 @@ export function RecurringWorkspace({
   );
 }
 
+const containsMarker = "{contains}";
+const identifierMode = (value: string) =>
+  value.startsWith(containsMarker) ? "contains" : "exact";
+const identifierText = (value: string) =>
+  value.startsWith(containsMarker) ? value.slice(containsMarker.length) : value;
+const identifierValue = (text: string, mode: string) =>
+  mode === "contains" ? containsMarker + text.trim() : text.trim();
+
 export function ScheduleEditor({
   item,
   meta,
@@ -685,6 +693,9 @@ export function ScheduleEditor({
   const [kind, setKind] = useState(item.kind || "bill"),
     [frequency, setFrequency] = useState(item.frequency || "monthly"),
     [start, setStart] = useState(item.start_date || meta.today),
+    [merchantMode, setMerchantMode] = useState(
+      identifierMode(item.merchant || ""),
+    ),
     [merchantPatterns, setMerchantPatterns] = useState(
       item.merchant_patterns || [],
     );
@@ -720,10 +731,12 @@ export function ScheduleEditor({
             estimated: f.get("estimated") === "on",
             category_id: String(f.get("category")),
             account_id: String(f.get("account")) || null,
-            merchant: String(f.get("merchant") || ""),
+            merchant: String(f.get("merchant") || "").trim()
+              ? identifierValue(String(f.get("merchant") || ""), merchantMode)
+              : "",
             merchant_patterns: merchantPatterns
               .map((value) => value.trim())
-              .filter(Boolean),
+              .filter((value) => !!identifierText(value).trim()),
             frequency,
             start_date: start,
             end_date: String(f.get("end")) || null,
@@ -911,29 +924,62 @@ export function ScheduleEditor({
           <>
             <Field
               label="Merchant To Match (Optional)"
-              hint="Leave blank to match the item name. Use {date} for a changing MM/DD date, such as Electronic Deposit {date} Samsara Networks. Clear matches from the last three months link when you save."
+              hint="Leave blank to match the item name. Choose Contains for a stable phrase within a longer bank description, or use {date} with Exact for changing MM/DD dates. Contains needs two words and 14 letters/digits. Saving links clear matches from the last three months."
             >
               <input
                 name="merchant"
-                defaultValue={item.merchant}
+                defaultValue={identifierText(item.merchant || "")}
                 maxLength={150}
               />
+            </Field>
+            <Field label="Merchant Match Mode">
+              <select
+                value={merchantMode}
+                onChange={(event) => setMerchantMode(event.target.value)}
+              >
+                <option value="exact">Exact</option>
+                <option value="contains">Contains</option>
+              </select>
             </Field>
             {merchantPatterns.map((pattern, i) => (
               <Field key={i} label={`Additional Merchant Identifier ${i + 1}`}>
                 <div className="merchant-identifier-row">
                   <input
-                    value={pattern}
+                    value={identifierText(pattern)}
                     onChange={(event) =>
                       setMerchantPatterns((current) =>
                         current.map((value, index) =>
-                          index === i ? event.target.value : value,
+                          index === i
+                            ? identifierValue(
+                                event.target.value,
+                                identifierMode(value),
+                              )
+                            : value,
                         ),
                       )
                     }
                     maxLength={150}
                     aria-label={`Additional Merchant Identifier ${i + 1}`}
                   />
+                  <select
+                    aria-label={`Additional Merchant Identifier ${i + 1} Match Mode`}
+                    value={identifierMode(pattern)}
+                    onChange={(event) =>
+                      setMerchantPatterns((current) =>
+                        current.map((value, index) =>
+                          index === i
+                            ? identifierValue(
+                                identifierText(value),
+                                event.target.value,
+                              )
+                            : value,
+                        ),
+                      )
+                    }
+                  >
+                    <option value="exact">Exact</option>
+                    <option value="contains">Contains</option>
+                  </select>
                   <button
                     type="button"
                     className="btn secondary"

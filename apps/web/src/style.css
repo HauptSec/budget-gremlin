@@ -1417,6 +1417,18 @@ summary {
   min-width: 0;
   flex: 1;
 }
+.merchant-identifier-row select {
+  width: auto;
+  min-width: 100px;
+}
+@media (max-width: 600px) {
+  .merchant-identifier-row {
+    flex-wrap: wrap;
+  }
+  .merchant-identifier-row input {
+    flex-basis: 100%;
+  }
+}
 .form-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
