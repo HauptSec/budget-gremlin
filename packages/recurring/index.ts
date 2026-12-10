@@ -13,7 +13,16 @@ export const scheduleSchema = z
     estimated: z.boolean().default(false),
     category_id: id,
     account_id: id.nullable().default(null),
-    merchant: z.string().trim().max(150).default(""),
+    merchant: z
+      .string()
+      .trim()
+      .max(150)
+      .default("")
+      .refine((value) => {
+        if (!value.includes("{date}")) return true;
+        const parts = value.split("{date}");
+        return parts.length === 2 && parts.every((part) => !!merchantKey(part));
+      }, "Use one {date} between fixed merchant words"),
     frequency: z.enum(frequencies),
     start_date: day,
     end_date: day.nullable().default(null),
@@ -86,6 +95,42 @@ export const merchantKey = (s: string) =>
     .normalize("NFKC")
     .toLowerCase()
     .replace(/[^\p{L}\p{N}]/gu, "");
+
+/** A single {date} placeholder matches a valid MM/DD bank-description date.
+ * Matching is bounded string comparison, not user-supplied regular expression code. */
+export function matchesMerchant(template: string, actual: string) {
+  const token = "{date}";
+  if (!template.includes(token))
+    return (
+      !!merchantKey(template) && merchantKey(template) === merchantKey(actual)
+    );
+  if (template.indexOf(token) !== template.lastIndexOf(token)) return false;
+  const [prefix, suffix] = template.split(token).map(merchantKey);
+  const value = merchantKey(actual);
+  if (
+    !prefix ||
+    !suffix ||
+    !value.startsWith(prefix) ||
+    !value.endsWith(suffix)
+  )
+    return false;
+  const middle = value.slice(prefix.length, value.length - suffix.length);
+  if (!/^\d{2,4}$/.test(middle)) return false;
+  for (const monthLength of [1, 2]) {
+    const month = Number(middle.slice(0, monthLength));
+    const day = Number(middle.slice(monthLength));
+    if (middle.length - monthLength > 2 || middle.length - monthLength < 1)
+      continue;
+    if (
+      month >= 1 &&
+      month <= 12 &&
+      day >= 1 &&
+      day <= new Date(Date.UTC(2000, month, 0)).getUTCDate()
+    )
+      return true;
+  }
+  return false;
+}
 
 /** Enumerate real calendar dates, without local-time/DST drift or month-end drift. */
 export function scheduledDates(

@@ -123,3 +123,7 @@ Added explicit link of a second discovered checking feed with a matching four-di
 ## Recurring recent activity
 
 Added on-demand Recent activity for each Bills & Income plan using confirmed calendar matches over three rolling months. API excludes unmatched lookalikes and leaves the ledger unchanged. Verified 51 API/domain tests, lint, type checks, production build and the focused recurring browser journey.
+
+## Recurring merchant date templates
+
+Bills & Income merchant matching accepts one safe `{date}` placeholder between fixed words, such as `Electronic Deposit {date} Samsara Networks`. Estimated income with this explicit pattern can vary in amount while still requiring account, sign, date proximity, and a unique match. Exact matching remains the default. Verified with synthetic date/amount/merchant/ambiguity tests.

@@ -905,7 +905,7 @@ export function ScheduleEditor({
           <>
             <Field
               label="Merchant To Match (Optional)"
-              hint="Leave blank to match the item name. Automatic matches require an exact amount and a unique transaction within three days."
+              hint="Leave blank to match the item name. Use {date} for a changing MM/DD date, such as Electronic Deposit {date} Samsara Networks. Matches must be unique and within three days; estimated income may vary in amount."
             >
               <input
                 name="merchant"
@@ -1038,7 +1038,7 @@ function OccurrenceEditor({
             checked={skipped}
             onChange={(e) => setSkipped(e.target.checked)}
           />{" "}
-            Skip This Occurrence
+          Skip This Occurrence
         </label>
         {o.kind !== "allowance" && !skipped && (
           <>

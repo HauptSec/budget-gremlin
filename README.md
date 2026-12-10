@@ -195,3 +195,5 @@ Recurring suggestions can be linked to a compatible active Bills & Income plan. 
 Each Bills & Income item has **Recent activity**, showing only confirmed automatic or manually linked payments from the rolling past three months. Dates follow the household time zone. Unmatched merchant lookalikes are omitted; use Calendar to review or link them.
 
 Bills & Income plans now have an optional Owner dropdown (Alex or Laura). The list shows the owner in parentheses after the item name, and existing names already ending in an owner suffix show it only once. Clearing Owner leaves the name as entered. Owner is a display label; it does not change matching, permissions, bank accounts, or budgets.
+
+Recurring plans can use one `{date}` placeholder in **Merchant To Match**, for example `Electronic Deposit {date} Samsara Networks`. It matches a valid changing month/day in that position without accepting arbitrary regular expressions. Exact merchant matching remains the default. Automatic matches still require a unique eligible transaction on the right account within three days; estimated income using a date template may vary in amount.

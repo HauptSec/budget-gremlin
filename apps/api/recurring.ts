@@ -12,6 +12,7 @@ import {
   endOfMonth,
   exceptionSchema,
   merchantKey,
+  matchesMerchant,
   occurrenceId,
   occurrences,
   planWithRecurring,
@@ -310,7 +311,7 @@ export function calendar(s: Store, m: string) {
       (t) =>
         !reserved.has(t.id) &&
         eligible(t, o, transferCategories) &&
-        (merchantKey(t.merchant) === merchantKey(r.merchant || r.name) ||
+        (matchesMerchant(r.merchant || r.name, t.merchant) ||
           suggestionLinks.some(
             (link) =>
               link.schedule_id === r.id &&
@@ -318,7 +319,10 @@ export function calendar(s: Store, m: string) {
               merchantKey(link.merchant) === merchantKey(t.merchant),
           )) &&
         Math.abs(daysBetween(o.date, t.date)) <= 3 &&
-        Math.abs(t.amount) === o.amount,
+        (Math.abs(t.amount) === o.amount ||
+          (r.kind === "income" &&
+            r.estimated &&
+            r.merchant.includes("{date}"))),
     );
     candidates.set(o.id, hits);
     for (const t of hits) txUse.set(t.id, (txUse.get(t.id) || 0) + 1);

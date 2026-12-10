@@ -7,6 +7,7 @@ import {
   addDays,
   endOfMonth,
   merchantKey,
+  matchesMerchant,
   occurrences,
   planWithRecurring,
   scheduleSchema,
@@ -604,13 +605,118 @@ test("recent recurring activity shows only confirmed matches in rolling three mo
 });
 
 test("recurring owners are optional, validated, and do not duplicate imported name suffixes", () => {
- const base = schedule({ name: "ChatGPT (Alex)" });
- assert.equal(base.owner, null);
- assert.equal(scheduleDisplayName(base), "ChatGPT (Alex)");
- const assigned = schedule({ name: "ChatGPT (Alex)", owner: "Alex" });
- assert.equal(scheduleDisplayName(assigned), "ChatGPT (Alex)");
- assert.equal(scheduleDisplayName(schedule({ name: "ChatGPT (Alex)", owner: "Laura" })), "ChatGPT (Laura)");
- assert.equal(scheduleDisplayName(schedule({ name: "Rent", owner: "Laura" })), "Rent (Laura)");
- assert.equal(scheduleDisplayName(schedule({ name: "Rent", owner: null })), "Rent");
- assert.equal(scheduleSchema.safeParse({ ...base, owner: "Unknown" }).success, false);
+  const base = schedule({ name: "ChatGPT (Alex)" });
+  assert.equal(base.owner, null);
+  assert.equal(scheduleDisplayName(base), "ChatGPT (Alex)");
+  const assigned = schedule({ name: "ChatGPT (Alex)", owner: "Alex" });
+  assert.equal(scheduleDisplayName(assigned), "ChatGPT (Alex)");
+  assert.equal(
+    scheduleDisplayName(schedule({ name: "ChatGPT (Alex)", owner: "Laura" })),
+    "ChatGPT (Laura)",
+  );
+  assert.equal(
+    scheduleDisplayName(schedule({ name: "Rent", owner: "Laura" })),
+    "Rent (Laura)",
+  );
+  assert.equal(
+    scheduleDisplayName(schedule({ name: "Rent", owner: null })),
+    "Rent",
+  );
+  assert.equal(
+    scheduleSchema.safeParse({ ...base, owner: "Unknown" }).success,
+    false,
+  );
+});
+
+test("date template matches changing paycheck dates without broad merchant matches", () => {
+  const template = "Electronic Deposit {date} Samsara Networks";
+  for (const merchant of [
+    "Electronic Deposit 11/30 Samsara Networks",
+    "Electronic Deposit 11/13 Samsara Networks",
+    "ELECTRONIC DEPOSIT 1/9 SAMSARA NETWORKS",
+  ])
+    assert.equal(matchesMerchant(template, merchant), true);
+  for (const merchant of [
+    "Electronic Deposit 13/40 Samsara Networks",
+    "Electronic Deposit 2/30 Samsara Networks",
+    "Electronic Deposit 11/30 Other Networks",
+    "Electronic Deposit 11/30 Samsara Networks Bonus",
+    "Electronic Deposit Samsara Networks",
+  ])
+    assert.equal(matchesMerchant(template, merchant), false);
+  assert.equal(
+    matchesMerchant(
+      "Electronic Deposit Samsara Networks",
+      "Electronic Deposit 11/30 Samsara Networks",
+    ),
+    false,
+  );
+  assert.equal(matchesMerchant("{date}", "11/30"), false);
+  assert.equal(
+    matchesMerchant("A {date} B {date} C", "A 11/30 B 11/13 C"),
+    false,
+  );
+});
+
+test("calendar auto-matches variable estimated paycheck amounts with unique date-template merchant", () => {
+  const s = fixture();
+  try {
+    s.put(
+      "recurring",
+      "pay",
+      schedule({
+        id: "pay",
+        name: "Paycheck (Alex)",
+        kind: "income",
+        category_id: "income",
+        merchant: "Electronic Deposit {date} Samsara Networks",
+        amount: 110000,
+        estimated: true,
+        start_date: "2026-11-01",
+        days: [16],
+        account_id: "checking",
+      }),
+    );
+    tx(
+      s,
+      "paycheck",
+      "2026-11-15",
+      100000,
+      "Electronic Deposit 11/13 Samsara Networks",
+    );
+    tx(
+      s,
+      "wrong-merchant",
+      "2026-11-16",
+      100000,
+      "Electronic Deposit 11/13 Other Networks",
+    );
+    assert.equal(
+      calendar(s, "2026-11").items.find((o) => o.schedule_id === "pay")
+        ?.transaction?.id,
+      "paycheck",
+    );
+    tx(
+      s,
+      "second-paycheck",
+      "2026-11-16",
+      100000,
+      "Electronic Deposit 11/30 Samsara Networks",
+    );
+    assert.equal(
+      calendar(s, "2026-11").items.find((o) => o.schedule_id === "pay")
+        ?.transaction,
+      null,
+    );
+  } finally {
+    s.close();
+  }
+});
+
+test("date templates require one placeholder between fixed merchant words", () => {
+  assert.throws(() => schedule({ merchant: "{date}" }), /date/);
+  assert.throws(() => schedule({ merchant: "A {date} B {date} C" }), /date/);
+  assert.doesNotThrow(() =>
+    schedule({ merchant: "Electronic Deposit {date} Samsara Networks" }),
+  );
 });

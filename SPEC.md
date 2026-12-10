@@ -396,3 +396,8 @@ A refreshed bank transfer with a new provider ID is aliased only when a single m
 ### Recurring item owner
 
 - Allow an optional owner label (Alex or Laura) on each Bills & Income item. Show it in parentheses on the main list and avoid duplicating an existing name suffix. Keep owner independent of account matching, authentication, calendar scheduling, and budget calculations. Capitalize user-facing item-type dropdown labels while retaining stored API enum values.
+
+### Recurring bank-description date templates
+
+- Permit a single `{date}` token in a recurring item's merchant matcher for changing MM/DD bank descriptions. Match anchored literal merchant text around a valid date with bounded string operations; do not execute user-supplied regular expressions.
+- Keep exact matching for other items. For estimated income with an explicit date template, permit varying positive amounts only with account, date proximity and unique-match protections. Do not alter historical transaction classifications.
