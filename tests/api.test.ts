@@ -1213,3 +1213,54 @@ test("deletion protects used and system categories and removes tags from transac
     await f.close();
   }
 });
+
+test("automatic tag rules preview and apply without changing locked categories", async () => {
+  const f = await fixture();
+  try {
+    const tx = f.store.txs()[0];
+    const original = {
+      ...tx,
+      merchant: "OpenAI",
+      raw_description: "OPENAI SUBSCRIPTION",
+      locked: true,
+      allocations: tx.allocations.map((a) => ({ ...a, tags: ["Existing"] })),
+    };
+    f.store.saveTx(original);
+    await f.call("POST", "/tags", { name: "AI" });
+    const rule = await f.call("POST", "/tag-rules", {
+      name: "OpenAI",
+      contains: "openai",
+      tag: "AI",
+      enabled: true,
+    });
+    assert.equal(rule.statusCode, 200, rule.body);
+    const preview = (await f.call("POST", "/tag-rules/preview", {})).json();
+    const change = preview.changes.find((c: any) => c.before.id === tx.id);
+    assert.ok(change);
+    assert.equal(
+      change.after.allocations[0].category_id,
+      original.allocations[0].category_id,
+    );
+    assert.deepEqual(change.after.allocations[0].tags, ["Existing", "AI"]);
+    assert.equal(
+      (await f.call("POST", "/tag-rules/apply", { revision: preview.revision }))
+        .statusCode,
+      200,
+    );
+    assert.deepEqual(f.store.tx(tx.id)!.allocations[0].tags, [
+      "Existing",
+      "AI",
+    ]);
+    assert.equal(
+      (await f.call("POST", "/tag-rules/apply", { revision: preview.revision }))
+        .statusCode,
+      409,
+    );
+    assert.equal(
+      (await f.call("POST", "/tag-rules/preview", {})).json().changes.length,
+      0,
+    );
+  } finally {
+    await f.close();
+  }
+});

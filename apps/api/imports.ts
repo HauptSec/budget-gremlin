@@ -1,3 +1,4 @@
+import { applyTagRules, type TagRule } from "./tag-rules.ts";
 import { parse } from "csv-parse/sync";
 import { cents, classify } from "../../packages/domain/index.ts";
 import {
@@ -140,13 +141,16 @@ export function commitImport(
         classification_source: "uncategorized",
         created_at: new Date().toISOString(),
       };
-      const classified = classify(
-        row,
-        store.rules(),
-        store.get<{ category_id: string }>(
-          "aliases",
-          r.merchant.trim().toLowerCase(),
-        )?.category_id,
+      const classified = applyTagRules(
+        classify(
+          row,
+          store.rules(),
+          store.get<{ category_id: string }>(
+            "aliases",
+            r.merchant.trim().toLowerCase(),
+          )?.category_id,
+        ),
+        store.all<TagRule>("tag_rules"),
       );
       if (r.candidates.length) {
         store.put("duplicates", id, {

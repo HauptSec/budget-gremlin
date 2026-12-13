@@ -1,3 +1,4 @@
+import { applyTagRules, tagRuleSchema, type TagRule } from "./tag-rules.ts";
 import {
   migrateSchedules,
   schedules,
@@ -607,6 +608,12 @@ export async function createServer(
             store.put("rules", rule.id, next);
             store.audit(req.user.id, "rule", rule.id, rule, next);
           }
+        for (const rule of store.all<TagRule>("tag_rules"))
+          if (rule.tag === old.name) {
+            const next = { ...rule, tag: name };
+            store.put("tag_rules", rule.id, next);
+            store.audit(req.user.id, "tag-rule", rule.id, rule, next);
+          }
         store.delete("tags", old.name);
       }
       const tag = { name, archived };
@@ -651,6 +658,81 @@ export async function createServer(
         store.audit(req.user.id, "delete-tag", name, { name });
       });
       return { ok: true };
+    },
+  );
+  route("GET", "/api/v1/tag-rules", "List automatic tagging rules", async () =>
+    store.all<TagRule>("tag_rules"),
+  );
+  route(
+    "POST",
+    "/api/v1/tag-rules",
+    "Save automatic tagging rule",
+    async (req) => {
+      const parsed = tagRuleSchema.parse(req.body);
+      if (!tagList().some((t) => t.name === parsed.tag && !t.archived))
+        throw new Error("Choose an active tag");
+      const id = parsed.id || uid();
+      const old = store.get("tag_rules", id);
+      if (parsed.id && !old) throw new Error("Tag rule not found");
+      const rule = { ...parsed, id };
+      store.atomic(() => {
+        store.put("tag_rules", id, rule);
+        store.audit(req.user.id, "tag-rule", id, old, rule);
+      });
+      return rule;
+    },
+  );
+  route(
+    "DELETE",
+    "/api/v1/tag-rules/:id",
+    "Delete automatic tagging rule",
+    async (req) => {
+      const { id } = req.params as { id: string };
+      const old = store.get("tag_rules", id);
+      if (!old) throw new Error("Tag rule not found");
+      store.atomic(() => {
+        store.delete("tag_rules", id);
+        store.audit(req.user.id, "delete-tag-rule", id, old);
+      });
+      return { ok: true };
+    },
+  );
+  const tagChanges = () =>
+    store
+      .txs()
+      .map((before) => ({
+        before,
+        after: applyTagRules(before, store.all<TagRule>("tag_rules")),
+      }))
+      .filter(
+        ({ before, after }) =>
+          JSON.stringify(before.allocations) !==
+          JSON.stringify(after.allocations),
+      );
+  route(
+    "POST",
+    "/api/v1/tag-rules/preview",
+    "Preview tagging existing transactions",
+    async () => ({ revision: store.revision(), changes: tagChanges() }),
+  );
+  route(
+    "POST",
+    "/api/v1/tag-rules/apply",
+    "Apply tagging preview",
+    async (req) => {
+      const { revision } = z.object({ revision: z.number() }).parse(req.body);
+      let count = 0;
+      store.atomic(() => {
+        if (revision !== store.revision())
+          throw new Error("Data changed. Preview tagging rules again.");
+        for (const { before, after } of tagChanges()) {
+          const next = { ...after, revision: before.revision + 1 };
+          store.saveTx(next);
+          store.audit(req.user.id, "edit-transaction", before.id, before, next);
+          count++;
+        }
+      });
+      return { count };
     },
   );
   route("GET", "/api/v1/meta", "Taxonomy, accounts and settings", async () => ({

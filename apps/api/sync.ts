@@ -1,3 +1,4 @@
+import { applyTagRules, type TagRule } from "./tag-rules.ts";
 import { Store, uid } from "./db.ts";
 import {
   simplefin,
@@ -239,21 +240,24 @@ export async function syncConnection(
                   providerFingerprint(r.description) &&
                 Math.abs(+new Date(t.date) - +new Date(date)) <= 3 * 86400000,
             );
-          const next = isBankAccountTransfer(r.description)
-            ? {
-                ...tx,
-                reviewed: true,
-                allocations: [{ category_id: "transfer", amount, tags: [] }],
-                classification_source: "source" as const,
-              }
-            : classify(
-                tx,
-                s.rules(),
-                s.get<{ category_id: string }>(
-                  "aliases",
-                  r.description.trim().toLowerCase(),
-                )?.category_id,
-              );
+          const next = applyTagRules(
+            isBankAccountTransfer(r.description)
+              ? {
+                  ...tx,
+                  reviewed: true,
+                  allocations: [{ category_id: "transfer", amount, tags: [] }],
+                  classification_source: "source" as const,
+                }
+              : classify(
+                  tx,
+                  s.rules(),
+                  s.get<{ category_id: string }>(
+                    "aliases",
+                    r.description.trim().toLowerCase(),
+                  )?.category_id,
+                ),
+            s.all<TagRule>("tag_rules"),
+          );
           const sameRemoteFingerprint = (remote.transactions || []).filter(
             (item) =>
               !item.pending &&

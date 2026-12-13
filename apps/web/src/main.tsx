@@ -3945,6 +3945,7 @@ function SettingsPage({ user, notice }: Props) {
                   <p className="muted">No tags yet. Add one to get started.</p>
                 )}
               </div>
+              <TagRules tags={meta.data.tags} notice={notice} />
             </>
           )}
           {tab === "connections" && (
@@ -4317,7 +4318,7 @@ function SettingsPage({ user, notice }: Props) {
                   onClick={async () => {
                     if (
                       !window.confirm(
-                        `Delete "${tag.name}"? This removes the tag from all transactions and rules.`,
+                        `Delete "${tag.name}"? This removes the tag from all transactions and deletes its automatic tagging rules.`,
                       )
                     )
                       return;
@@ -4393,6 +4394,198 @@ function SettingsPage({ user, notice }: Props) {
         />
       )}
     </>
+  );
+}
+function TagRules({
+  tags,
+  notice,
+}: {
+  tags: { name: string; archived: boolean }[];
+  notice: (s: string) => void;
+}) {
+  const rules = useData("/tag-rules");
+  const [name, setName] = useState("");
+  const [contains, setContains] = useState("");
+  const [tag, setTag] = useState("");
+  const [error, setError] = useState("");
+  const [preview, setPreview] = useState<any>(null);
+  const act = async (fn: () => Promise<void>) => {
+    try {
+      setError("");
+      await fn();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+  return (
+    <section className="category-group">
+      <h3>Automatic tagging</h3>
+      <p className="muted">
+        Match text in a merchant or bank description. Rules add tags without
+        changing categories or budgets. Multiple rules can apply.
+      </p>
+      {error && <Alert>{error}</Alert>}
+      {rules.data?.map((r: any) => (
+        <div className="member-row" key={r.id}>
+          <div>
+            <strong>{r.name}</strong>
+            <small>
+              Contains “{r.contains}” → {r.tag}
+              {r.enabled ? "" : " · Disabled"}
+            </small>
+          </div>
+          <div className="row">
+            <Button
+              variant="ghost"
+              onClick={() =>
+                void act(async () => {
+                  await api("/tag-rules", { ...r, enabled: !r.enabled });
+                  setPreview(null);
+                  notice("Tagging rule updated");
+                })
+              }
+            >
+              {r.enabled ? "Disable" : "Enable"}
+            </Button>
+            <Button
+              variant="ghost"
+              onClick={() =>
+                void act(async () => {
+                  if (
+                    !window.confirm(
+                      `Delete rule "${r.name}"? Existing tags will remain.`,
+                    )
+                  )
+                    return;
+                  await api("/tag-rules/" + r.id, {}, "DELETE");
+                  setPreview(null);
+                  notice("Tagging rule deleted");
+                })
+              }
+            >
+              Delete
+            </Button>
+          </div>
+        </div>
+      ))}
+      <form
+        className="inset-form"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void act(async () => {
+            await api("/tag-rules", { name, contains, tag, enabled: true });
+            setName("");
+            setContains("");
+            setTag("");
+            setPreview(null);
+            notice("Tagging rule saved");
+          });
+        }}
+      >
+        <h3>Add tagging rule</h3>
+        <div className="form-grid">
+          <Field label="Rule name">
+            <input
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              maxLength={100}
+            />
+          </Field>
+          <Field
+            label="Merchant or description contains"
+            hint="At least 3 characters; matching ignores case."
+          >
+            <input
+              value={contains}
+              onChange={(e) => setContains(e.target.value)}
+              required
+              minLength={3}
+              maxLength={100}
+            />
+          </Field>
+          <Field label="Add tag">
+            <select
+              value={tag}
+              onChange={(e) => setTag(e.target.value)}
+              required
+            >
+              <option value="">Choose a tag</option>
+              {tags
+                .filter((t) => !t.archived)
+                .map((t) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name}
+                  </option>
+                ))}
+            </select>
+          </Field>
+        </div>
+        <Button>Save Rule</Button>
+      </form>
+      <div className="row">
+        <Button
+          variant="secondary"
+          onClick={() =>
+            void act(async () =>
+              setPreview(await api("/tag-rules/preview", {})),
+            )
+          }
+        >
+          Preview Existing Transactions
+        </Button>
+        {preview && (
+          <>
+            <span>{preview.changes.length} transactions will receive tags</span>
+            <Button
+              disabled={!preview.changes.length}
+              onClick={() =>
+                void act(async () => {
+                  const result = await api("/tag-rules/apply", {
+                    revision: preview.revision,
+                  });
+                  setPreview(null);
+                  notice(`${result.count} transactions tagged`);
+                })
+              }
+            >
+              Apply Tags
+            </Button>
+          </>
+        )}
+      </div>
+      {preview?.changes.length > 0 && (
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Merchant</th>
+                <th>Tags after</th>
+              </tr>
+            </thead>
+            <tbody>
+              {preview.changes.slice(0, 30).map((c: any) => (
+                <tr key={c.before.id}>
+                  <td>{c.before.date}</td>
+                  <td>{c.before.merchant}</td>
+                  <td>
+                    {Array.from(
+                      new Set<string>(
+                        c.after.allocations.flatMap((a: any) => a.tags),
+                      ),
+                    ).join(", ")}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {preview.changes.length > 30 && (
+            <p className="muted">Showing the first 30 matches.</p>
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 function SessionList({ notice }: { notice: (s: string) => void }) {

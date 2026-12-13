@@ -163,7 +163,13 @@ export function classify(
       merchant: rule.merchant || tx.merchant,
       reviewed: rule.reviewed,
       allocations: [
-        { category_id: rule.category_id, amount: tx.amount, tags: rule.tags },
+        {
+          category_id: rule.category_id,
+          amount: tx.amount,
+          tags: [
+            ...new Set([...(tx.allocations[0]?.tags || []), ...rule.tags]),
+          ],
+        },
       ],
       classification_source: "rule",
       rule_id: rule.id,
@@ -172,7 +178,13 @@ export function classify(
   return category
     ? {
         ...tx,
-        allocations: [{ category_id: category, amount: tx.amount, tags: [] }],
+        allocations: [
+          {
+            category_id: category,
+            amount: tx.amount,
+            tags: tx.allocations[0]?.tags || [],
+          },
+        ],
         classification_source: merchantDefault ? "merchant" : "source",
       }
     : tx;
