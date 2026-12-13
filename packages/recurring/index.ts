@@ -6,11 +6,7 @@ const containsMarker = "{contains}";
 const validMerchantIdentifier = (value: string) => {
   if (value.startsWith(containsMarker)) {
     const phrase = value.slice(containsMarker.length).trim();
-    return (
-      !phrase.includes("{") &&
-      merchantKey(phrase).length >= 14 &&
-      phrase.trim().split(/\s+/).length >= 2
-    );
+    return !phrase.includes("{") && merchantKey(phrase).length >= 3;
   }
   if (value.includes(containsMarker)) return false;
   if (!value.includes("{date}")) return true;
@@ -18,7 +14,7 @@ const validMerchantIdentifier = (value: string) => {
   return parts.length === 2 && parts.every((part) => !!merchantKey(part));
 };
 const identifierIssue =
-  "Use one {date} between fixed words, or choose Contains with at least two words and 14 letters/digits";
+  "Use one {date} between fixed words, or choose Contains with at least 3 letters/digits";
 export const scheduleSchema = z
   .object({
     id,
@@ -65,7 +61,7 @@ export const scheduleSchema = z
       .filter(Boolean)
       .map((pattern) =>
         pattern.startsWith(containsMarker)
-          ? `contains:${merchantKey(pattern.slice(containsMarker.length))}`
+          ? `contains:${containsKey(pattern.slice(containsMarker.length))}`
           : `exact:${merchantKey(pattern)}`,
       );
     if (new Set(patterns).size !== patterns.length)
@@ -127,6 +123,8 @@ export const endOfMonth = (m: string) => {
 };
 const clampDay = (m: string, d: number) =>
   `${m}-${String(Math.min(d, Number(endOfMonth(m).slice(8)))).padStart(2, "0")}`;
+const containsKey = (s: string) =>
+  s.normalize("NFKC").toLowerCase().trim().replace(/\s+/g, " ");
 export const merchantKey = (s: string) =>
   s
     .normalize("NFKC")
@@ -141,7 +139,7 @@ export function matchesMerchant(template: string, actual: string) {
     const phrase = template.slice(containsMarker.length);
     return (
       validMerchantIdentifier(template) &&
-      merchantKey(actual).includes(merchantKey(phrase))
+      containsKey(actual).includes(containsKey(phrase))
     );
   }
   if (!template.includes(token))

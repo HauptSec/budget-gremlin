@@ -924,22 +924,23 @@ export function ScheduleEditor({
           <>
             <Field
               label="Merchant To Match (Optional)"
-              hint="Leave blank to match the item name. Choose Contains for a stable phrase within a longer bank description, or use {date} with Exact for changing MM/DD dates. Contains needs two words and 14 letters/digits. Saving links clear matches from the last three months."
+              hint="Leave blank to match the item name. Choose Contains for a stable phrase within a longer bank description, or use {date} with Exact for changing MM/DD dates. Contains needs at least 3 letters or digits. Saving links clear matches from the last three months."
             >
-              <input
-                name="merchant"
-                defaultValue={identifierText(item.merchant || "")}
-                maxLength={150}
-              />
-            </Field>
-            <Field label="Merchant Match Mode">
-              <select
-                value={merchantMode}
-                onChange={(event) => setMerchantMode(event.target.value)}
-              >
-                <option value="exact">Exact</option>
-                <option value="contains">Contains</option>
-              </select>
+              <div className="merchant-identifier-row">
+                <input
+                  name="merchant"
+                  defaultValue={identifierText(item.merchant || "")}
+                  maxLength={150}
+                />
+                <select
+                  aria-label="Merchant Match Mode"
+                  value={merchantMode}
+                  onChange={(event) => setMerchantMode(event.target.value)}
+                >
+                  <option value="exact">Exact</option>
+                  <option value="contains">Contains</option>
+                </select>
+              </div>
             </Field>
             {merchantPatterns.map((pattern, i) => (
               <Field key={i} label={`Additional Merchant Identifier ${i + 1}`}>

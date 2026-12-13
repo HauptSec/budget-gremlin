@@ -727,7 +727,16 @@ test("Contains merchant identifiers match stable phrases and backfill variant de
   assert.equal(matchesMerchant(pattern, "Astound 800-427-8686 Ca"), true);
   assert.equal(matchesMerchant(pattern, "Astound 800-427-8686"), true);
   assert.equal(matchesMerchant(pattern, "Astound 800-427-8687 Ca"), false);
-  assert.throws(() => schedule({ merchant: "{contains}Astound" }), /Contains/);
+  assert.throws(() => schedule({ merchant: "{contains}ab" }), /Contains/);
+  assert.equal(matchesMerchant("{contains}att", "ATT payment"), true);
+  assert.equal(matchesMerchant("{contains}att", "AT&T payment"), false);
+  assert.equal(matchesMerchant("{contains}at&t", "AT&T payment"), true);
+  assert.doesNotThrow(() =>
+    schedule({
+      merchant: "{contains}att",
+      merchant_patterns: ["{contains}at&t"],
+    }),
+  );
   assert.throws(
     () => schedule({ merchant: "{contains}Astound {date}" }),
     /Contains/,
