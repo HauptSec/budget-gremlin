@@ -28,7 +28,7 @@
     "@fastify/cookie": "11.1.2",
     "@fastify/helmet": "13.1.1",
     "@fastify/rate-limit": "11.2.0",
-    "@fastify/static": "10.1.4",
+    "@fastify/static": "10.1.12",
     "@fastify/swagger": "9.8.1",
     "@radix-ui/react-dialog": "1.1.23",
     "@tanstack/react-query": "5.103.1",
