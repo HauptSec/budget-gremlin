@@ -541,9 +541,122 @@ export async function createServer(
       return { ok: true };
     },
   );
+  const tagList = () => {
+    const saved = store.all<{ name: string; archived: boolean }>("tags");
+    const names = new Set(saved.map((tag) => tag.name.toLocaleLowerCase()));
+    for (const tx of store.txs())
+      for (const allocation of tx.allocations)
+        for (const name of allocation.tags)
+          if (!names.has(name.toLocaleLowerCase())) {
+            saved.push({ name, archived: false });
+            names.add(name.toLocaleLowerCase());
+          }
+    for (const rule of store.rules())
+      for (const name of rule.tags)
+        if (!names.has(name.toLocaleLowerCase())) {
+          saved.push({ name, archived: false });
+          names.add(name.toLocaleLowerCase());
+        }
+    return saved.sort((a, b) => a.name.localeCompare(b.name));
+  };
+  route("POST", "/api/v1/tags", "Create or edit a tag", async (req) => {
+    const { name, previous, archived } = z
+      .object({
+        name: z
+          .string()
+          .trim()
+          .min(1)
+          .max(40)
+          .refine((v) => !v.includes(","), "Tags cannot contain commas"),
+        previous: z.string().optional(),
+        archived: z.boolean().default(false),
+      })
+      .parse(req.body);
+    const tags = tagList();
+    const old = previous ? tags.find((t) => t.name === previous) : undefined;
+    if (previous && !old) throw new Error("Tag not found");
+    if (
+      tags.some(
+        (t) =>
+          t.name.toLocaleLowerCase() === name.toLocaleLowerCase() &&
+          t.name !== previous,
+      )
+    )
+      throw new Error("A tag with that name already exists");
+    store.atomic(() => {
+      if (old && old.name !== name) {
+        for (const tx of store.txs()) {
+          if (!tx.allocations.some((a) => a.tags.includes(old.name))) continue;
+          const next = {
+            ...tx,
+            revision: tx.revision + 1,
+            allocations: tx.allocations.map((a) => ({
+              ...a,
+              tags: a.tags.map((t) => (t === old.name ? name : t)),
+            })),
+          };
+          store.saveTx(next);
+          store.audit(req.user.id, "edit-transaction", tx.id, tx, next);
+        }
+        for (const rule of store.rules())
+          if (rule.tags.includes(old.name)) {
+            const next = {
+              ...rule,
+              tags: rule.tags.map((t) => (t === old.name ? name : t)),
+            };
+            store.put("rules", rule.id, next);
+            store.audit(req.user.id, "rule", rule.id, rule, next);
+          }
+        store.delete("tags", old.name);
+      }
+      const tag = { name, archived };
+      store.put("tags", name, tag);
+      store.audit(req.user.id, "tag", name, old, tag);
+    });
+    return { name, archived };
+  });
+  route(
+    "DELETE",
+    "/api/v1/tags",
+    "Delete a tag and remove it from transactions and rules",
+    async (req) => {
+      const { name } = z
+        .object({ name: z.string().min(1).max(40) })
+        .parse(req.body);
+      if (!tagList().some((t) => t.name === name))
+        throw new Error("Tag not found");
+      store.atomic(() => {
+        const rows = store.db.prepare("SELECT data FROM transactions").all();
+        for (const row of rows) {
+          const tx = JSON.parse(String(row.data)) as Transaction;
+          if (!tx.allocations.some((a) => a.tags.includes(name))) continue;
+          const next = {
+            ...tx,
+            revision: tx.revision + 1,
+            allocations: tx.allocations.map((a) => ({
+              ...a,
+              tags: a.tags.filter((t) => t !== name),
+            })),
+          };
+          store.saveTx(next);
+          store.audit(req.user.id, "edit-transaction", tx.id, tx, next);
+        }
+        for (const rule of store.rules())
+          if (rule.tags.includes(name)) {
+            const next = { ...rule, tags: rule.tags.filter((t) => t !== name) };
+            store.put("rules", rule.id, next);
+            store.audit(req.user.id, "rule", rule.id, rule, next);
+          }
+        store.delete("tags", name);
+        store.audit(req.user.id, "delete-tag", name, { name });
+      });
+      return { ok: true };
+    },
+  );
   route("GET", "/api/v1/meta", "Taxonomy, accounts and settings", async () => ({
     accounts: store.accounts(),
     categories: store.categories(),
+    tags: tagList(),
     settings: store.get("settings", "household"),
     today: today(),
     revision: store.revision(),
@@ -624,6 +737,42 @@ export async function createServer(
     });
     return c;
   });
+  route(
+    "DELETE",
+    "/api/v1/categories/:id",
+    "Delete an unused category",
+    async (req) => {
+      const { id } = req.params as { id: string };
+      const category = store.get("categories", id);
+      if (!category) throw new Error("Category not found");
+      if (["uncategorized", "income", "transfer"].includes(id))
+        throw new Error("System categories cannot be deleted");
+      const referenced = (value: unknown): boolean => {
+        if (!value || typeof value !== "object") return false;
+        if (Array.isArray(value)) return value.some(referenced);
+        return Object.entries(value).some(
+          ([key, child]) =>
+            (key === "category_id" && child === id) || referenced(child),
+        );
+      };
+      const usedInTransactions = store.db
+        .prepare("SELECT 1 FROM allocations WHERE category_id=? LIMIT 1")
+        .get(id);
+      const usedInEntities = store.db
+        .prepare("SELECT data FROM entities WHERE kind != ?")
+        .all("categories")
+        .some((row) => referenced(JSON.parse(String(row.data))));
+      if (usedInTransactions || usedInEntities)
+        throw new Error(
+          "Category is in use. Archive it, or remove its references before deleting.",
+        );
+      store.atomic(() => {
+        store.delete("categories", id);
+        store.audit(req.user.id, "delete-category", id, category);
+      });
+      return { ok: true };
+    },
+  );
   route(
     "POST",
     "/api/v1/categories/:id/merge",

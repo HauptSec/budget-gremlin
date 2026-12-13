@@ -1111,3 +1111,105 @@ test("a refreshed bank transfer receives a new source ID without entering review
     await f.close();
   }
 });
+
+test("tag management preserves transaction history on rename and archive", async () => {
+  const f = await fixture();
+  try {
+    const tx = f.store.txs()[0];
+    f.store.saveTx({
+      ...tx,
+      allocations: tx.allocations.map((a, i) =>
+        i ? a : { ...a, tags: ["AI"] },
+      ),
+    });
+    assert.ok(
+      (await f.call("GET", "/meta"))
+        .json()
+        .tags.some((t: any) => t.name === "AI"),
+    );
+    assert.equal(
+      (await f.call("POST", "/tags", { name: "AI" })).statusCode,
+      400,
+    );
+    assert.equal(
+      (
+        await f.call("POST", "/tags", {
+          previous: "AI",
+          name: "Artificial intelligence",
+          archived: false,
+        })
+      ).statusCode,
+      200,
+    );
+    assert.deepEqual(f.store.tx(tx.id)!.allocations[0].tags, [
+      "Artificial intelligence",
+    ]);
+    assert.equal(
+      (
+        await f.call("POST", "/tags", {
+          previous: "Artificial intelligence",
+          name: "Artificial intelligence",
+          archived: true,
+        })
+      ).statusCode,
+      200,
+    );
+    assert.equal(
+      (await f.call("GET", "/meta"))
+        .json()
+        .tags.find((t: any) => t.name === "Artificial intelligence").archived,
+      true,
+    );
+    assert.deepEqual(f.store.tx(tx.id)!.allocations[0].tags, [
+      "Artificial intelligence",
+    ]);
+  } finally {
+    await f.close();
+  }
+});
+
+test("deletion protects used and system categories and removes tags from transactions", async () => {
+  const f = await fixture();
+  try {
+    const tx = f.store.txs()[0];
+    f.store.saveTx({
+      ...tx,
+      allocations: tx.allocations.map((a, i) =>
+        i ? a : { ...a, tags: ["AI", "Work"] },
+      ),
+    });
+    assert.equal(
+      (
+        await f.call(
+          "DELETE",
+          "/categories/" + tx.allocations[0].category_id,
+          {},
+        )
+      ).statusCode,
+      400,
+    );
+    assert.equal(
+      (await f.call("DELETE", "/categories/uncategorized", {})).statusCode,
+      400,
+    );
+    const created = await f.call("POST", "/categories", {
+      name: "Unused",
+      group_name: "Other",
+      kind: "expense",
+      color: "#123456",
+      archived: false,
+    });
+    assert.equal(
+      (await f.call("DELETE", "/categories/" + created.json().id, {}))
+        .statusCode,
+      200,
+    );
+    assert.equal(
+      (await f.call("DELETE", "/tags", { name: "AI" })).statusCode,
+      200,
+    );
+    assert.deepEqual(f.store.tx(tx.id)!.allocations[0].tags, ["Work"]);
+  } finally {
+    await f.close();
+  }
+});

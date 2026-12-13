@@ -161,7 +161,7 @@ function App() {
           document.getElementById("main")?.focus();
         }}
       >
-          Skip To Content
+        Skip To Content
       </a>
       <aside className={"sidebar " + (mobile ? "open" : "")}>
         <a className="brand" href="#overview">
@@ -710,7 +710,7 @@ function Overview({ user, notice, go }: Props) {
               </div>
             ))}
           <button className="snapshot-action" onClick={() => go("accounts")}>
-              Manage Accounts <ArrowRight size={16} />
+            Manage Accounts <ArrowRight size={16} />
           </button>
         </section>
       </div>
@@ -1485,6 +1485,33 @@ function TransactionModal({
                 </button>
               </>
             )}
+            <select
+              aria-label={`Add tag ${i + 1}`}
+              value=""
+              onChange={(e) => {
+                const name = e.target.value;
+                if (name)
+                  setParts(
+                    parts.map((x, j) =>
+                      j === i && !x.tags.includes(name)
+                        ? { ...x, tags: [...x.tags, name] }
+                        : x,
+                    ),
+                  );
+              }}
+            >
+              <option value="">Add a saved tag</option>
+              {(meta.tags || [])
+                .filter(
+                  (t: { name: string; archived: boolean }) =>
+                    !t.archived && !p.tags.includes(t.name),
+                )
+                .map((t: { name: string }) => (
+                  <option key={t.name} value={t.name}>
+                    {t.name}
+                  </option>
+                ))}
+            </select>
             <input
               aria-label={`Tags ${i + 1}`}
               placeholder="Tags, Comma Separated"
@@ -1521,7 +1548,7 @@ function TransactionModal({
             name="reviewed"
             defaultChecked={tx?.reviewed}
           />{" "}
-            Mark As Reviewed
+          Mark As Reviewed
         </label>
         {parts.length === 1 && (
           <label className="check-label">
@@ -1745,7 +1772,7 @@ function ImportModal({
             checked={mapping.invert}
             onChange={(e) => change("invert", e.target.checked)}
           />{" "}
-            Invert Amount Signs
+          Invert Amount Signs
         </label>
       </div>
       {csv && (
@@ -2451,7 +2478,7 @@ function Budgets({ notice }: Props) {
               <p>Full monthly allocations · negative balances stay visible</p>
             </div>
             <Button variant="secondary" onClick={() => setCopy(true)}>
-                    Copy Plan <ArrowRight size={15} />
+              Copy Plan <ArrowRight size={15} />
             </Button>
           </div>
           <div className="table-scroll budget-table-scroll">
@@ -3346,7 +3373,7 @@ function Accounts({ notice }: Props) {
             checked={showArchived}
             onChange={(e) => setShowArchived(e.target.checked)}
           />{" "}
-              Show Archived Accounts
+          Show Archived Accounts
         </label>
       )}
       <div className="accounts-grid">
@@ -3388,10 +3415,10 @@ function Accounts({ notice }: Props) {
               </small>
               <div className="account-details">
                 <span>
-                        Ledger Balance<strong>{money(a.ledger_balance)}</strong>
+                  Ledger Balance<strong>{money(a.ledger_balance)}</strong>
                 </span>
                 <span>
-                        Source Updated
+                  Source Updated
                   <strong>
                     {a.balance_at
                       ? new Date(a.balance_at).toLocaleDateString()
@@ -3399,7 +3426,7 @@ function Accounts({ notice }: Props) {
                   </strong>
                 </span>
                 <span>
-                        In Budgets
+                  In Budgets
                   <strong>{a.include_budgets ? "Included" : "Excluded"}</strong>
                 </span>
               </div>
@@ -3540,7 +3567,7 @@ function AccountModal({
             name="budgets"
             defaultChecked={a?.include_budgets ?? true}
           />{" "}
-              Include In Budgets
+          Include In Budgets
         </label>
         <label className="check-label">
           <input
@@ -3548,7 +3575,7 @@ function AccountModal({
             name="reports"
             defaultChecked={a?.include_reports ?? true}
           />{" "}
-              Include In Reports
+          Include In Reports
         </label>
         {a && (
           <label className="check-label">
@@ -3631,6 +3658,7 @@ function SettingsPage({ user, notice }: Props) {
     [invite, setInvite] = useState(""),
     [editMember, setEditMember] = useState<any>(null),
     [category, setCategory] = useState<any>(),
+    [tag, setTag] = useState<any>(),
     [undo, setUndo] = useState<any>(),
     [link, setLink] = useState<any>();
   const run = async (path: string, body: any, method?: string) => {
@@ -3657,6 +3685,7 @@ function SettingsPage({ user, notice }: Props) {
           {[
             ["household", "Household"],
             ["categories", "Categories"],
+            ["tags", "Tags"],
             ["connections", "Bank Connections"],
             ["data", "Data & Backups"],
             ["security", "Security & Activity"],
@@ -3745,7 +3774,7 @@ function SettingsPage({ user, notice }: Props) {
                       variant="ghost"
                       onClick={() => run("/users/" + u.id, {}, "DELETE")}
                     >
-                    Remove Access
+                      Remove Access
                     </Button>
                   )}
                 </div>
@@ -3885,6 +3914,37 @@ function SettingsPage({ user, notice }: Props) {
                     </div>
                   </section>
                 ))}
+            </>
+          )}
+          {tab === "tags" && (
+            <>
+              <div className="panel-heading">
+                <div>
+                  <h2>Tags</h2>
+                  <p>Labels for reporting; tags do not affect budgets.</p>
+                </div>
+                <Button onClick={() => setTag(null)}>
+                  <Plus size={15} /> Add
+                </Button>
+              </div>
+              <div className="category-group-items">
+                {meta.data.tags.map(
+                  (t: { name: string; archived: boolean }) => (
+                    <button
+                      className="category-setting"
+                      key={t.name}
+                      onClick={() => setTag(t)}
+                    >
+                      <span className="category-name">{t.name}</span>
+                      <span>{t.archived ? "Archived" : "Active"}</span>
+                      <ChevronRight size={15} />
+                    </button>
+                  ),
+                )}
+                {!meta.data.tags.length && (
+                  <p className="muted">No tags yet. Add one to get started.</p>
+                )}
+              </div>
             </>
           )}
           {tab === "connections" && (
@@ -4064,7 +4124,7 @@ function SettingsPage({ user, notice }: Props) {
                         }
                       }}
                     >
-                    Preview Undo
+                      Preview Undo
                     </Button>
                   </div>
                 ))
@@ -4199,6 +4259,86 @@ function SettingsPage({ user, notice }: Props) {
           {tab === "ai" && <AiWorkspace user={user} settingsOnly />}
         </section>
       </div>
+      {tag !== undefined && (
+        <Modal
+          title={tag ? "Edit Tag" : "Add Tag"}
+          onClose={() => setTag(undefined)}
+        >
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget);
+              setErr("");
+              try {
+                await api("/tags", {
+                  name: f.get("name"),
+                  previous: tag?.name,
+                  archived: f.has("archived"),
+                });
+                await client.invalidateQueries();
+                setTag(undefined);
+                notice("Tag saved");
+              } catch (error) {
+                setErr((error as Error).message);
+              }
+            }}
+          >
+            {err && <Alert>{err}</Alert>}
+            <Field label="Tag Name">
+              <input
+                name="name"
+                defaultValue={tag?.name || ""}
+                maxLength={40}
+                required
+              />
+            </Field>
+            {tag && (
+              <label className="check-label">
+                <input
+                  type="checkbox"
+                  name="archived"
+                  defaultChecked={tag.archived}
+                />{" "}
+                Archive tag (keep history)
+              </label>
+            )}
+            <div className="modal-footer">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setTag(undefined)}
+              >
+                Cancel
+              </Button>
+              {tag && (
+                <Button
+                  type="button"
+                  variant="danger"
+                  onClick={async () => {
+                    if (
+                      !window.confirm(
+                        `Delete "${tag.name}"? This removes the tag from all transactions and rules.`,
+                      )
+                    )
+                      return;
+                    try {
+                      await api("/tags", { name: tag.name }, "DELETE");
+                      await client.invalidateQueries();
+                      setTag(undefined);
+                      notice("Tag deleted");
+                    } catch (error) {
+                      setErr((error as Error).message);
+                    }
+                  }}
+                >
+                  Delete Tag
+                </Button>
+              )}
+              <Button>Save Tag</Button>
+            </div>
+          </form>
+        </Modal>
+      )}
       {category !== undefined && (
         <CategoryModal
           category={category}
@@ -4372,6 +4512,28 @@ function CategoryModal({
           </label>
         )}
         <div className="modal-footer">
+          {c && !["uncategorized", "income", "transfer"].includes(c.id) && (
+            <Button
+              type="button"
+              variant="danger"
+              onClick={async () => {
+                if (
+                  !window.confirm(
+                    `Delete "${c.name}"? Only unused categories can be deleted.`,
+                  )
+                )
+                  return;
+                try {
+                  await api("/categories/" + c.id, {}, "DELETE");
+                  onSaved();
+                } catch (error) {
+                  setErr((error as Error).message);
+                }
+              }}
+            >
+              Delete Category
+            </Button>
+          )}
           <Button>Save Category</Button>
         </div>
       </form>
